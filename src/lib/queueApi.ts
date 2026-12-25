@@ -67,6 +67,7 @@ export type QueueBusinessProfile = {
   displayAccessToken: string
   displayTheme: 'light' | 'dark' | 'navy'
   displayShowStations: boolean
+  displayShowStaff: boolean
   displayUpcomingLimit: number
   displayAnnouncement: string
   displaySoundEnabled: boolean
@@ -246,6 +247,7 @@ export async function loadQueueWorkspace(userId: string): Promise<QueueWorkspace
       displayAccessToken: bizRow.display_access_token || '',
       displayTheme: (bizRow.display_theme as 'light' | 'dark' | 'navy') || 'navy',
       displayShowStations: bizRow.display_show_stations !== false,
+      displayShowStaff: bizRow.display_show_staff === true,
       displayUpcomingLimit: Number(bizRow.display_upcoming_limit ?? 6),
       displayAnnouncement: bizRow.display_announcement ?? '',
       displaySoundEnabled: bizRow.display_sound_enabled !== false,
@@ -430,6 +432,7 @@ export const queueApi = {
     if (patch.ticketPrefix !== undefined) dbPatch.ticket_prefix = patch.ticketPrefix.toUpperCase().slice(0, 2) || 'A'
     if (patch.displayTheme !== undefined) dbPatch.display_theme = patch.displayTheme
     if (patch.displayShowStations !== undefined) dbPatch.display_show_stations = patch.displayShowStations
+    if (patch.displayShowStaff !== undefined) dbPatch.display_show_staff = patch.displayShowStaff
     if (patch.displayUpcomingLimit !== undefined) dbPatch.display_upcoming_limit = patch.displayUpcomingLimit
     if (patch.displayAnnouncement !== undefined) dbPatch.display_announcement = patch.displayAnnouncement
     if (patch.displaySoundEnabled !== undefined) dbPatch.display_sound_enabled = patch.displaySoundEnabled

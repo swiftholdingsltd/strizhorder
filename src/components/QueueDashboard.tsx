@@ -1947,6 +1947,14 @@ export function QueueDashboard({ user, initialSection = 'dashboard', onSignOut }
                         </div>
 
                         <div className="settings-integration-row">
+                          <div><strong>Show staff member on Radar Board</strong><span>Display the assigned staff name with the ticket. Off by default.</span></div>
+                          <label className="toggle-pill">
+                            <input type="checkbox" checked={business.displayShowStaff} onChange={(e) => setBusiness({ ...business, displayShowStaff: e.target.checked })} />
+                            <span>{business.displayShowStaff ? 'Enabled' : 'Hidden'}</span>
+                          </label>
+                        </div>
+
+                        <div className="settings-integration-row">
                           <div>
                             <strong>Revocable Radar Board Access Link</strong>
                             <span>No admin login required on TV screens. Rotate token to immediately revoke old screens.</span>
