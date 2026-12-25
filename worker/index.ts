@@ -49,9 +49,20 @@ const app = new Hono<{ Bindings: WorkerBindings }>()
 // ----------------------------------------------------------------------------
 // SUPABASE JWT + RPC HELPER (Enforces real Supabase Auth & Postgres RLS/RBAC)
 // ----------------------------------------------------------------------------
+// Public Supabase project URL & anon key fallback (protected by PostgreSQL RLS)
+const DEFAULT_SUPABASE_URL = 'https://xcsfnejsowjbudvzzpis.supabase.co'
+const DEFAULT_SUPABASE_ANON_KEY =
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhjc2ZuZWpzb3dqYnVkdnp6cGlzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNDk1MDgsImV4cCI6MjExMzcyNTUwOH0.RL9eIMi6cdZi09icfkyuwN5jYuePuFkmAhEAJlAkPDI'
+
 function getSupabaseConfig(context: AppContext) {
-  const url = (context.env.SUPABASE_URL || context.env.VITE_SUPABASE_URL || '').replace(/\/$/, '')
-  const anonKey = context.env.SUPABASE_ANON_KEY || context.env.VITE_SUPABASE_ANON_KEY || ''
+  const url = (context.env.SUPABASE_URL || context.env.VITE_SUPABASE_URL || DEFAULT_SUPABASE_URL)
+    .trim()
+    .replace(/\/$/, '')
+  const anonKey = (
+    context.env.SUPABASE_ANON_KEY ||
+    context.env.VITE_SUPABASE_ANON_KEY ||
+    DEFAULT_SUPABASE_ANON_KEY
+  ).trim()
   return { url, anonKey }
 }
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'strizh-orders-v1'
+const CACHE_NAME = 'strizh-queue-v2'
 const PRECACHE_URLS = ['/', '/index.html', '/favicon.svg', '/manifest.webmanifest']
 
 self.addEventListener('install', (event) => {
