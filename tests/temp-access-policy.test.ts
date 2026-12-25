@@ -63,12 +63,18 @@ test('Worker health endpoint responds 200 with server_now timestamp', async () =
   assert.ok(Number.isFinite(Date.parse(json.server_now)))
 })
 
-test('Worker blocks unauthenticated access to all billing and superadmin endpoints with 401', async () => {
+test('Worker blocks unauthenticated access to all billing, queue, and superadmin endpoints with 401', async () => {
   const protectedRoutes: Array<[string, string]> = [
     ['GET', '/api/billing/00000000-0000-0000-0000-000000000001/status'],
     ['POST', '/api/billing/00000000-0000-0000-0000-000000000001/payments'],
     ['POST', '/api/billing/00000000-0000-0000-0000-000000000001/downgrade-free'],
     ['POST', '/api/support/tickets'],
+    ['GET', '/api/queue/00000000-0000-0000-0000-000000000001/summary'],
+    ['POST', '/api/queue/00000000-0000-0000-0000-000000000001/tickets'],
+    ['POST', '/api/queue/00000000-0000-0000-0000-000000000001/call-next'],
+    ['POST', '/api/queue/tickets/00000000-0000-0000-0000-000000000001/transition'],
+    ['POST', '/api/queue/00000000-0000-0000-0000-000000000001/sync'],
+    ['POST', '/api/queue/00000000-0000-0000-0000-000000000001/display-token/regenerate'],
     ['GET', '/api/superadmin/me'],
     ['GET', '/api/superadmin/overview'],
     ['GET', '/api/superadmin/businesses'],
@@ -90,6 +96,11 @@ test('Worker blocks unauthenticated access to all billing and superadmin endpoin
     const res = await workerApp.request(path, { method }, {})
     assert.equal(res.status, 401, `Expected 401 on unauthenticated ${method} ${path}, got ${res.status}`)
   }
+})
+
+test('Worker rejects Radar Board request without revocable display access token with 403', async () => {
+  const res = await workerApp.request('/api/public/q/glow-salon/board', { method: 'GET' }, {})
+  assert.equal(res.status, 403)
 })
 
 test('Worker rejects malformed JSON on payment submission with 400 when token is present', async () => {

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import type { User } from '@supabase/supabase-js'
-import { dbCreateProduct, dbUpdateBusinessProfile, loadLiveWorkspace } from '../lib/db'
+import { loadQueueWorkspace, queueApi } from '../lib/queueApi'
 import { BottomWaveBanner, StrizhLogoMark } from './Icons'
 
 type OnboardingWizardProps = {
@@ -23,93 +23,72 @@ export function OnboardingWizard({
   const [error, setError] = useState('')
 
   // Step 1: Business Profile
-  const [businessName, setBusinessName] = useState(initialBusinessName || 'My Fashion Store')
-  const [description, setDescription] = useState('')
-  const [category, setCategory] = useState('Fashion & Apparel')
-
-  // Step 2: Contact Info
+  const [businessName, setBusinessName] = useState(initialBusinessName || 'My Service Desk')
+  const [category, setCategory] = useState('Salon & Barbershop')
   const [phone, setPhone] = useState(initialPhone || '+256 700 123456')
-  const [whatsappNumber, setWhatsappNumber] = useState(initialPhone || '+256 700 123456')
   const [email, setEmail] = useState(initialEmail || user?.email || '')
-
-  // Step 3: Location
-  const [country, setCountry] = useState('Uganda')
   const [city, setCity] = useState('Kampala')
-  const [address, setAddress] = useState('Kampala, Uganda')
 
-  // Step 4: Preferences
-  const [currency, setCurrency] = useState('UGX')
-  const [timezone, setTimezone] = useState('Africa/Kampala')
-  const [dateFormat, setDateFormat] = useState('DD/MM/YYYY')
+  // Step 2: First Service
+  const [serviceName, setServiceName] = useState('Haircut')
+  const [servicePrefix, setServicePrefix] = useState('A')
+  const [serviceDuration, setServiceDuration] = useState(20)
 
-  // Step 5: Delivery Configuration
-  const [pickupEnabled, setPickupEnabled] = useState(true)
-  const [deliveryEnabled, setDeliveryEnabled] = useState(true)
-  const [defaultDeliveryFee, setDefaultDeliveryFee] = useState('5000')
+  // Step 3: First Station & Public QR
+  const [stationName, setStationName] = useState('Station 01')
+  const [enablePublicQr, setEnablePublicQr] = useState(true)
 
-  // Step 6: First Product (Optional)
-  const [firstProductName, setFirstProductName] = useState('')
-  const [firstProductPrice, setFirstProductPrice] = useState('')
-  const [firstProductStock, setFirstProductStock] = useState('25')
+  const stepTitles = ['Business Profile', 'Your First Service', 'First Station & QR Check-In']
 
-  const stepTitles = [
-    'Business Profile',
-    'Contact Information',
-    'Location',
-    'Business Preferences',
-    'Delivery Configuration',
-    'Add Your First Product',
-  ]
-
-  async function finishOnboarding(skipProduct: boolean) {
+  async function finishSetup() {
     setError('')
     setSaving(true)
     try {
       if (user) {
-        const workspace = await loadLiveWorkspace(user)
-        if (workspace?.business.id) {
-          await dbUpdateBusinessProfile(workspace.business.id, {
+        const ws = await loadQueueWorkspace(user.id)
+        if (ws?.business.id) {
+          await queueApi.updateBusinessQueueSettings(ws.business.id, {
             name: businessName.trim() || 'My Business',
-            description: description.trim(),
             category,
             phone: phone.trim(),
-            whatsappNumber: whatsappNumber.trim(),
             email: email.trim(),
-            country: country.trim(),
-            city: city.trim(),
-            location: address.trim(),
-            currency,
-            timezone,
-            dateFormat,
-            pickupEnabled,
-            deliveryEnabled,
-            defaultDeliveryFee: Math.max(0, Number(defaultDeliveryFee) || 0),
+            city: city.trim() || 'Kampala',
+            publicRegistrationEnabled: enablePublicQr,
             onboardingCompleted: true,
           })
 
-          if (!skipProduct && firstProductName.trim()) {
-            await dbCreateProduct(workspace.business.id, user.id, {
-              name: firstProductName.trim(),
-              price: Math.max(0, Number(firstProductPrice.replace(/,/g, '')) || 0),
-              stock: Math.max(0, Number(firstProductStock) || 0),
-              artwork: 'shoes',
-              status: 'Active',
+          if (serviceName.trim()) {
+            const firstSvc = ws.services[0]
+            await queueApi.saveServiceCategory(ws.business.id, ws.business.ownerId, {
+              id: firstSvc?.id,
+              name: serviceName.trim(),
+              code_prefix: servicePrefix || 'A',
+              avg_duration_minutes: Math.max(1, serviceDuration || 15),
+            })
+          }
+
+          if (stationName.trim()) {
+            const firstStn = ws.stations[0]
+            await queueApi.saveServiceStation(ws.business.id, ws.business.ownerId, {
+              id: firstStn?.id,
+              name: stationName.trim(),
+              status: 'open',
             })
           }
         }
       }
       onComplete()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to save business setup.')
+      setError(err instanceof Error ? err.message : 'Unable to save setup.')
     } finally {
       setSaving(false)
     }
   }
 
-  function handleNext(event: FormEvent) {
-    event.preventDefault()
-    if (step < 6) setStep((s) => s + 1)
-    else finishOnboarding(false)
+  function handleNext(e: FormEvent) {
+    e.preventDefault()
+    if (step < 3) setStep((s) => s + 1)
+    else finishSetup()
   }
 
   return (
@@ -118,49 +97,45 @@ export function OnboardingWizard({
         <div className="onboarding-brand">
           <StrizhLogoMark className="onboarding-logo" />
           <div>
-            <strong>STRIZH <b>Orders</b></strong>
-            <span>Step {step} of 6 — {stepTitles[step - 1]}</span>
+            <strong>STRIZH <b>Queue</b></strong>
+            <span>Quick 3-Step Setup • Step {step} of 3</span>
           </div>
         </div>
 
-        <div className="onboarding-progress" aria-hidden="true">
-          <div className="onboarding-progress-fill" style={{ width: `${(step / 6) * 100}%` }} />
+        <div className="onboarding-progress" role="progressbar" aria-valuenow={step} aria-valuemin={1} aria-valuemax={3}>
+          <div style={{ width: `${(step / 3) * 100}%` }} />
         </div>
+
+        <h1 className="onboarding-title">{stepTitles[step - 1]}</h1>
 
         <form className="onboarding-form" onSubmit={handleNext}>
           {step === 1 && (
             <>
               <div className="dash-field">
-                <label htmlFor="ob-name">Business Name</label>
+                <label htmlFor="ob-name">Business Name *</label>
                 <input id="ob-name" type="text" required value={businessName} onChange={(e) => setBusinessName(e.target.value)} />
               </div>
               <div className="dash-field">
-                <label htmlFor="ob-cat">Business Category</label>
+                <label htmlFor="ob-cat">Business Type</label>
                 <select id="ob-cat" value={category} onChange={(e) => setCategory(e.target.value)}>
-                  <option>Fashion &amp; Apparel</option>
-                  <option>Shoes &amp; Accessories</option>
-                  <option>Electronics &amp; Gadgets</option>
-                  <option>Beauty &amp; Cosmetics</option>
-                  <option>Food &amp; Catering</option>
-                  <option>Other Retail</option>
+                  <option>Salon &amp; Barbershop</option>
+                  <option>Clinic &amp; Hospital</option>
+                  <option>Restaurant &amp; Cafe</option>
+                  <option>Repair Shop</option>
+                  <option>Bank &amp; Financial Services</option>
+                  <option>Government Service Office</option>
+                  <option>Service Centre / Other</option>
                 </select>
               </div>
-              <div className="dash-field">
-                <label htmlFor="ob-desc">Business Description (Optional)</label>
-                <input id="ob-desc" type="text" placeholder="e.g. Trendy footwear & apparel in Kampala" value={description} onChange={(e) => setDescription(e.target.value)} />
-              </div>
-            </>
-          )}
-
-          {step === 2 && (
-            <>
-              <div className="dash-field">
-                <label htmlFor="ob-phone">Phone Number</label>
-                <input id="ob-phone" type="tel" required value={phone} onChange={(e) => setPhone(e.target.value)} />
-              </div>
-              <div className="dash-field">
-                <label htmlFor="ob-wa">WhatsApp Number</label>
-                <input id="ob-wa" type="tel" required value={whatsappNumber} onChange={(e) => setWhatsappNumber(e.target.value)} />
+              <div className="profile-fields-grid">
+                <div className="dash-field">
+                  <label htmlFor="ob-phone">Phone Number</label>
+                  <input id="ob-phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
+                </div>
+                <div className="dash-field">
+                  <label htmlFor="ob-city">City</label>
+                  <input id="ob-city" type="text" value={city} onChange={(e) => setCity(e.target.value)} />
+                </div>
               </div>
               <div className="dash-field">
                 <label htmlFor="ob-email">Business Email</label>
@@ -169,116 +144,57 @@ export function OnboardingWizard({
             </>
           )}
 
+          {step === 2 && (
+            <>
+              <p className="card-sub-copy">Start with one main service — you can add more anytime in Queue Settings.</p>
+              <div className="dash-field">
+                <label htmlFor="ob-svc">First Service Name *</label>
+                <input id="ob-svc" type="text" required placeholder="e.g. Haircut, Doctor Consultation, Phone Repair" value={serviceName} onChange={(e) => setServiceName(e.target.value)} />
+              </div>
+              <div className="profile-fields-grid">
+                <div className="dash-field">
+                  <label htmlFor="ob-pref">Ticket Prefix (e.g. A → A001)</label>
+                  <input id="ob-pref" type="text" maxLength={2} value={servicePrefix} onChange={(e) => setServicePrefix(e.target.value.toUpperCase())} />
+                </div>
+                <div className="dash-field">
+                  <label htmlFor="ob-dur">Average Minutes per Customer</label>
+                  <input id="ob-dur" type="number" min={1} max={240} value={serviceDuration} onChange={(e) => setServiceDuration(Number(e.target.value) || 15)} />
+                </div>
+              </div>
+            </>
+          )}
+
           {step === 3 && (
             <>
+              <p className="card-sub-copy">Name your first service desk, chair, or counter and enable walk-in QR self-registration.</p>
               <div className="dash-field">
-                <label htmlFor="ob-country">Country</label>
-                <input id="ob-country" type="text" required value={country} onChange={(e) => setCountry(e.target.value)} />
+                <label htmlFor="ob-stn">First Service Station *</label>
+                <input id="ob-stn" type="text" required placeholder="e.g. Station 01, Counter 1, Chair A" value={stationName} onChange={(e) => setStationName(e.target.value)} />
               </div>
-              <div className="dash-field">
-                <label htmlFor="ob-city">City or District</label>
-                <input id="ob-city" type="text" required value={city} onChange={(e) => setCity(e.target.value)} />
-              </div>
-              <div className="dash-field">
-                <label htmlFor="ob-addr">Physical Address</label>
-                <input id="ob-addr" type="text" required value={address} onChange={(e) => setAddress(e.target.value)} />
-              </div>
-            </>
-          )}
-
-          {step === 4 && (
-            <>
-              <div className="dash-field">
-                <label htmlFor="ob-curr">Default Currency</label>
-                <select id="ob-curr" value={currency} onChange={(e) => setCurrency(e.target.value)}>
-                  <option value="UGX">UGX — Ugandan Shilling</option>
-                  <option value="KES">KES — Kenyan Shilling</option>
-                  <option value="TZS">TZS — Tanzanian Shilling</option>
-                  <option value="USD">USD — US Dollar</option>
-                </select>
-              </div>
-              <div className="dash-field">
-                <label htmlFor="ob-tz">Time Zone</label>
-                <select id="ob-tz" value={timezone} onChange={(e) => setTimezone(e.target.value)}>
-                  <option value="Africa/Kampala">Africa/Kampala (EAT, UTC+3)</option>
-                  <option value="Africa/Nairobi">Africa/Nairobi (EAT, UTC+3)</option>
-                  <option value="UTC">UTC</option>
-                </select>
-              </div>
-              <div className="dash-field">
-                <label htmlFor="ob-df">Date Format</label>
-                <select id="ob-df" value={dateFormat} onChange={(e) => setDateFormat(e.target.value)}>
-                  <option value="DD/MM/YYYY">DD/MM/YYYY</option>
-                  <option value="MM/DD/YYYY">MM/DD/YYYY</option>
-                  <option value="YYYY-MM-DD">YYYY-MM-DD</option>
-                </select>
-              </div>
-            </>
-          )}
-
-          {step === 5 && (
-            <>
-              <label className="settings-integration-row">
+              <div className="settings-integration-row">
                 <div>
-                  <strong>Pickup Available</strong>
-                  <span>Allow customers to collect orders at your shop</span>
+                  <strong>Enable Public QR Check-In</strong>
+                  <span>Walk-in customers can scan a QR code to get a ticket without signing in</span>
                 </div>
-                <input type="checkbox" checked={pickupEnabled} onChange={(e) => setPickupEnabled(e.target.checked)} />
-              </label>
-              <label className="settings-integration-row">
-                <div>
-                  <strong>Delivery Available</strong>
-                  <span>Deliver orders via boda or courier</span>
-                </div>
-                <input type="checkbox" checked={deliveryEnabled} onChange={(e) => setDeliveryEnabled(e.target.checked)} />
-              </label>
-              <div className="dash-field">
-                <label htmlFor="ob-fee">Default Delivery Fee ({currency})</label>
-                <input id="ob-fee" type="number" min={0} value={defaultDeliveryFee} onChange={(e) => setDefaultDeliveryFee(e.target.value)} />
+                <label className="toggle-pill">
+                  <input type="checkbox" checked={enablePublicQr} onChange={(e) => setEnablePublicQr(e.target.checked)} />
+                  <span>{enablePublicQr ? 'Enabled' : 'Off'}</span>
+                </label>
               </div>
             </>
           )}
 
-          {step === 6 && (
-            <>
-              <div className="dash-field">
-                <label htmlFor="ob-pname">First Product Name (Optional)</label>
-                <input id="ob-pname" type="text" placeholder="e.g. Sports Shoes" value={firstProductName} onChange={(e) => setFirstProductName(e.target.value)} />
-              </div>
-              <div className="inline-two-inputs">
-                <div className="dash-field">
-                  <label htmlFor="ob-pprice">Selling Price ({currency})</label>
-                  <input id="ob-pprice" type="text" inputMode="numeric" placeholder="60000" value={firstProductPrice} onChange={(e) => setFirstProductPrice(e.target.value)} />
-                </div>
-                <div className="dash-field">
-                  <label htmlFor="ob-pstock">Stock Qty</label>
-                  <input id="ob-pstock" type="number" min={0} value={firstProductStock} onChange={(e) => setFirstProductStock(e.target.value)} />
-                </div>
-              </div>
-            </>
-          )}
-
-          {error && <p className="auth-notice" role="status">{error}</p>}
+          {error && <p className="auth-notice">{error}</p>}
 
           <div className="onboarding-actions">
             {step > 1 ? (
-              <button type="button" className="dash-outline-btn" onClick={() => setStep((s) => s - 1)}>
-                Back
+              <button type="button" className="dash-outline-btn" onClick={() => setStep((s) => s - 1)} disabled={saving}>
+                ← Back
               </button>
-            ) : (
-              <span />
-            )}
-
-            <div className="onboarding-right-btns">
-              {step === 6 && (
-                <button type="button" className="dash-outline-btn" disabled={saving} onClick={() => finishOnboarding(true)}>
-                  Skip for Now
-                </button>
-              )}
-              <button type="submit" className="dash-navy-btn" disabled={saving}>
-                {saving ? 'Saving…' : step < 6 ? 'Continue →' : 'Finish Setup'}
-              </button>
-            </div>
+            ) : <span />}
+            <button type="submit" className="dash-blue-btn" disabled={saving}>
+              {saving ? 'Saving…' : step < 3 ? 'Continue →' : 'Finish Setup →'}
+            </button>
           </div>
         </form>
       </div>

@@ -2,8 +2,11 @@ import { useEffect, useState, type FormEvent } from 'react'
 import type { User } from '@supabase/supabase-js'
 import { setAuthRemember, supabase } from './lib/supabase'
 import { BrandPanel } from './components/BrandPanel'
-import { Dashboard, type DashboardSection } from './components/Dashboard'
+import { QueueDashboard, type QueueSection } from './components/QueueDashboard'
 import { SuperadminDashboard } from './components/SuperadminDashboard'
+import { PublicRegistrationPage } from './components/PublicRegistrationPage'
+import { PublicTicketTracker } from './components/PublicTicketTracker'
+import { PublicRadarBoard } from './components/PublicRadarBoard'
 import { LegalPage, type LegalDocType } from './components/LegalModal'
 import { OnboardingWizard } from './components/OnboardingWizard'
 import { PlanSelectorScreen } from './components/PlanSelectorScreen'
@@ -33,29 +36,53 @@ import {
 type AuthView = 'login' | 'signup' | 'forgot' | 'reset-sent' | 'verify' | 'reset' | 'onboarding' | 'choose-plan' | 'ready' | 'dashboard' | 'superadmin'
 type Verification = { identifier: string; type: 'signup' | 'sms' | 'recovery' }
 
-const DASHBOARD_SCREEN_MAP: Record<string, DashboardSection> = {
-  dashboard: 'overview',
-  orders: 'orders',
-  'new-order': 'new-order',
-  'order-details': 'order-details',
-  payments: 'payments',
+const DASHBOARD_SCREEN_MAP: Record<string, QueueSection> = {
+  dashboard: 'dashboard',
+  queue: 'queue',
   customers: 'customers',
-  'customer-details': 'customer-details',
-  products: 'products',
+  team: 'team',
   reports: 'reports',
   settings: 'settings',
-  subscription: 'subscription',
+  subscription: 'settings',
   notifications: 'notifications',
+}
+
+type PublicRoute =
+  | { kind: 'register'; slug: string }
+  | { kind: 'ticket'; token: string }
+  | { kind: 'board'; slug: string; token: string }
+  | null
+
+function parsePublicRoute(): PublicRoute {
+  if (typeof window === 'undefined') return null
+  const path = window.location.pathname
+  const params = new URLSearchParams(window.location.search)
+
+  const regMatch = path.match(/^\/q\/([^/]+)\/register\/?$/i)
+  if (regMatch) return { kind: 'register', slug: decodeURIComponent(regMatch[1]) }
+
+  const ticketMatch = path.match(/^\/q\/ticket\/([^/]+)\/?$/i)
+  if (ticketMatch) return { kind: 'ticket', token: decodeURIComponent(ticketMatch[1]) }
+
+  const boardMatch = path.match(/^\/q\/([^/]+)\/board\/?$/i)
+  if (boardMatch) {
+    return {
+      kind: 'board',
+      slug: decodeURIComponent(boardMatch[1]),
+      token: params.get('token') || '',
+    }
+  }
+  return null
 }
 
 function getInitialScreen(): {
   view: AuthView
   mobileLanding: boolean
   pinLanding: boolean
-  dashboardSection: DashboardSection
+  dashboardSection: QueueSection
 } {
   if (typeof window === 'undefined') {
-    return { view: 'login', mobileLanding: false, pinLanding: false, dashboardSection: 'overview' }
+    return { view: 'login', mobileLanding: false, pinLanding: false, dashboardSection: 'dashboard' }
   }
   const params = new URLSearchParams(window.location.search)
   const screen = params.get('screen')
@@ -63,7 +90,7 @@ function getInitialScreen(): {
   const isMobile = window.matchMedia('(max-width: 768px)').matches
 
   if (pathname === '/superadmin' || pathname.startsWith('/superadmin/') || screen === 'superadmin') {
-    return { view: 'superadmin', mobileLanding: false, pinLanding: false, dashboardSection: 'overview' }
+    return { view: 'superadmin', mobileLanding: false, pinLanding: false, dashboardSection: 'dashboard' }
   }
 
   if (screen && DASHBOARD_SCREEN_MAP[screen]) {
@@ -74,22 +101,23 @@ function getInitialScreen(): {
       dashboardSection: DASHBOARD_SCREEN_MAP[screen],
     }
   }
-  if (screen === 'landing') return { view: 'login', mobileLanding: true, pinLanding: true, dashboardSection: 'overview' }
-  if (screen === 'login') return { view: 'login', mobileLanding: false, pinLanding: false, dashboardSection: 'overview' }
-  if (screen === 'signup') return { view: 'signup', mobileLanding: false, pinLanding: false, dashboardSection: 'overview' }
-  if (screen === 'forgot') return { view: 'forgot', mobileLanding: false, pinLanding: false, dashboardSection: 'overview' }
-  if (screen === 'reset-sent') return { view: 'reset-sent', mobileLanding: false, pinLanding: false, dashboardSection: 'overview' }
-  if (screen === 'onboarding') return { view: 'onboarding', mobileLanding: false, pinLanding: false, dashboardSection: 'overview' }
-  if (screen === 'plans') return { view: 'choose-plan', mobileLanding: false, pinLanding: false, dashboardSection: 'overview' }
-  if (screen === 'ready') return { view: 'ready', mobileLanding: false, pinLanding: false, dashboardSection: 'overview' }
+  if (screen === 'landing') return { view: 'login', mobileLanding: true, pinLanding: true, dashboardSection: 'dashboard' }
+  if (screen === 'login') return { view: 'login', mobileLanding: false, pinLanding: false, dashboardSection: 'dashboard' }
+  if (screen === 'signup') return { view: 'signup', mobileLanding: false, pinLanding: false, dashboardSection: 'dashboard' }
+  if (screen === 'forgot') return { view: 'forgot', mobileLanding: false, pinLanding: false, dashboardSection: 'dashboard' }
+  if (screen === 'reset-sent') return { view: 'reset-sent', mobileLanding: false, pinLanding: false, dashboardSection: 'dashboard' }
+  if (screen === 'onboarding') return { view: 'onboarding', mobileLanding: false, pinLanding: false, dashboardSection: 'dashboard' }
+  if (screen === 'plans') return { view: 'choose-plan', mobileLanding: false, pinLanding: false, dashboardSection: 'dashboard' }
+  if (screen === 'ready') return { view: 'ready', mobileLanding: false, pinLanding: false, dashboardSection: 'dashboard' }
 
-  return { view: 'login', mobileLanding: isMobile, pinLanding: false, dashboardSection: 'overview' }
+  return { view: 'login', mobileLanding: isMobile, pinLanding: false, dashboardSection: 'dashboard' }
 }
 
 function App() {
+  const publicRoute = parsePublicRoute()
   const initial = getInitialScreen()
   const [view, setView] = useState<AuthView>(initial.view)
-  const [dashboardSection, setDashboardSection] = useState<DashboardSection>(initial.dashboardSection)
+  const [dashboardSection, setDashboardSection] = useState<QueueSection>(initial.dashboardSection)
   const [showMobileLanding, setShowMobileLanding] = useState(initial.mobileLanding)
   const [pinMobileLanding, setPinMobileLanding] = useState(initial.pinLanding)
 
@@ -393,11 +421,22 @@ function App() {
       }
     }
     if (planCode !== 'free') {
-      setDashboardSection('subscription')
+      setDashboardSection('settings')
       setView('dashboard')
       return
     }
     setView('ready')
+  }
+
+  // Public No-Login Queue Routes (Self-Registration, Private Ticket Tracker, Radar Board)
+  if (publicRoute?.kind === 'register') {
+    return <PublicRegistrationPage slug={publicRoute.slug} />
+  }
+  if (publicRoute?.kind === 'ticket') {
+    return <PublicTicketTracker token={publicRoute.token} />
+  }
+  if (publicRoute?.kind === 'board') {
+    return <PublicRadarBoard slug={publicRoute.slug} displayToken={publicRoute.token} />
   }
 
   if (view === 'superadmin') {
@@ -419,10 +458,9 @@ function App() {
 
   if (view === 'dashboard') {
     return (
-      <Dashboard
+      <QueueDashboard
         user={user}
         initialSection={dashboardSection}
-        initialPlanCode={selectedInitialPlan}
         onSignOut={signOut}
       />
     )
@@ -463,8 +501,8 @@ function App() {
             <span className="conf c6" />
           </div>
           <ResetSentIllustration className="ready-check-svg" />
-          <h1>Your Business is Ready!</h1>
-          <p>Start managing your orders efficiently with STRIZH Orders.</p>
+          <h1>Your Queue Is Ready!</h1>
+          <p>Start registering customers and managing waiting lines effortlessly with STRIZH Queue.</p>
           <button type="button" className="mobile-green-cta ready-cta" onClick={() => setView('dashboard')}>
             Go to Dashboard →
           </button>

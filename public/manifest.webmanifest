@@ -1,7 +1,7 @@
 {
-  "name": "STRIZH Orders",
-  "short_name": "STRIZH",
-  "description": "Manage. Track. Grow. Order management for WhatsApp, Instagram & TikTok sellers.",
+  "name": "STRIZH Queue",
+  "short_name": "STRIZH Queue",
+  "description": "Simple, reliable queue management, QR check-in, and live Radar Board for salons, clinics, offices, and service businesses.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#010f2c",

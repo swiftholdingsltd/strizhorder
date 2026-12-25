@@ -150,7 +150,7 @@ export function CustomerBillingPanel({
       <section className="dash-card spacious-card">
         <h2>Subscription &amp; 48-Hour Verification Access</h2>
         <p className="card-sub-copy">
-          Sign in with your live STRIZH Orders business account to submit subscription payments, receive eligible 48-hour temporary paid access (up to 5 grants per Africa/Kampala calendar month), and track administrator verification in real time.
+          Sign in with your live STRIZH Queue business account to submit subscription payments, receive eligible 48-hour temporary paid access (up to 5 grants per Africa/Kampala calendar month), and track administrator verification in real time.
         </p>
       </section>
     )

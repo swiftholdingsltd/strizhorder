@@ -148,8 +148,288 @@ async function sendOptionalBrevoEmail(
 // HEALTH CHECK
 // ----------------------------------------------------------------------------
 app.get('/api/health', (context) =>
-  context.json({ status: 'ok', service: 'strizhorder-api', server_now: new Date().toISOString() }),
+  context.json({ status: 'ok', service: 'strizhqueue-api', server_now: new Date().toISOString() }),
 )
+
+// Helper for public (no-login) Supabase RPCs (strictly guarded inside Postgres)
+async function callPublicSupabaseRpc<T = unknown>(
+  context: AppContext,
+  rpcName: string,
+  params: Record<string, unknown> = {},
+): Promise<{ ok: true; data: T } | { ok: false; status: number; error: string }> {
+  const { url, anonKey } = getSupabaseConfig(context)
+  if (!url || !anonKey) {
+    return { ok: false, status: 503, error: 'Backend Supabase URL/Key not configured.' }
+  }
+  try {
+    const res = await fetch(`${url}/rest/v1/rpc/${rpcName}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        apikey: anonKey,
+        Authorization: `Bearer ${anonKey}`,
+      },
+      body: JSON.stringify(params),
+      signal: AbortSignal.timeout(10_000),
+    })
+    const text = await res.text()
+    let parsed: unknown = null
+    try {
+      parsed = text ? JSON.parse(text) : null
+    } catch {
+      parsed = { message: text }
+    }
+    if (!res.ok) {
+      const errMsg =
+        (parsed && typeof parsed === 'object' && 'message' in parsed && typeof (parsed as { message: unknown }).message === 'string'
+          ? (parsed as { message: string }).message
+          : null) || `Request failed (${res.status})`
+      const mappedStatus = errMsg.startsWith('FORBIDDEN')
+        ? 403
+        : errMsg.startsWith('NOT_FOUND')
+          ? 404
+          : errMsg.startsWith('RATE_LIMITED')
+            ? 429
+            : errMsg.startsWith('INVALID_') || errMsg.startsWith('REGISTRATION_DISABLED')
+              ? 400
+              : res.status
+      return { ok: false, status: mappedStatus, error: errMsg }
+    }
+    return { ok: true, data: parsed as T }
+  } catch {
+    return { ok: false, status: 502, error: 'Unable to reach queue service.' }
+  }
+}
+
+async function hashClientIp(context: AppContext): Promise<string> {
+  const rawIp =
+    context.req.header('cf-connecting-ip') ||
+    context.req.header('x-forwarded-for')?.split(',')[0]?.trim() ||
+    'local-client'
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(rawIp))
+  return Array.from(new Uint8Array(buf))
+    .slice(0, 12)
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('')
+}
+
+// ----------------------------------------------------------------------------
+// STRIZH QUEUE — AUTHENTICATED STAFF QUEUE & OFFLINE SYNC API
+// ----------------------------------------------------------------------------
+app.get('/api/queue/:businessId/summary', async (context) => {
+  const token = extractBearerToken(context)
+  if (!token) return context.json({ error: 'UNAUTHORIZED: Missing bearer token.' }, 401)
+  const businessId = context.req.param('businessId')
+  const range = context.req.query('range') || 'today'
+  const result = await callSupabaseRpc(context, token, 'queue_get_dashboard_summary', {
+    p_business_id: businessId,
+    p_range: range,
+  })
+  if (!result.ok) return context.json({ error: result.error }, result.status as 400 | 401 | 403 | 404 | 500 | 502 | 503)
+  return context.json(result.data)
+})
+
+app.post('/api/queue/:businessId/tickets', async (context) => {
+  const token = extractBearerToken(context)
+  if (!token) return context.json({ error: 'UNAUTHORIZED: Missing bearer token.' }, 401)
+  const businessId = context.req.param('businessId')
+  let body: Record<string, unknown>
+  try {
+    body = await context.req.json()
+  } catch {
+    return context.json({ error: 'Invalid JSON request body.' }, 400)
+  }
+
+  const result = await callSupabaseRpc(context, token, 'queue_register_ticket', {
+    p_business_id: businessId,
+    p_customer_name: body.customerName ?? '',
+    p_customer_phone: body.customerPhone ?? '',
+    p_customer_email: body.customerEmail ?? null,
+    p_customer_id: body.customerId ?? null,
+    p_service_category_id: body.serviceCategoryId ?? null,
+    p_service_station_id: body.serviceStationId ?? null,
+    p_priority: Number(body.priority ?? 0),
+    p_notes: body.notes ?? null,
+    p_source: body.source ?? 'staff',
+    p_client_op_id: body.clientOpId ?? null,
+    p_device_id: body.deviceId ?? null,
+  })
+  if (!result.ok) return context.json({ error: result.error }, result.status as 400 | 401 | 403 | 404 | 409 | 500 | 502 | 503)
+  return context.json(result.data, 201)
+})
+
+app.post('/api/queue/:businessId/call-next', async (context) => {
+  const token = extractBearerToken(context)
+  if (!token) return context.json({ error: 'UNAUTHORIZED: Missing bearer token.' }, 401)
+  const businessId = context.req.param('businessId')
+  let body: { serviceStationId?: string | null; serviceCategoryId?: string | null } = {}
+  try {
+    body = await context.req.json()
+  } catch {
+    body = {}
+  }
+
+  const result = await callSupabaseRpc(context, token, 'queue_call_next', {
+    p_business_id: businessId,
+    p_service_station_id: body.serviceStationId ?? null,
+    p_service_category_id: body.serviceCategoryId ?? null,
+  })
+  if (!result.ok) return context.json({ error: result.error }, result.status as 400 | 401 | 403 | 404 | 500 | 502 | 503)
+  return context.json(result.data)
+})
+
+app.post('/api/queue/tickets/:ticketId/transition', async (context) => {
+  const token = extractBearerToken(context)
+  if (!token) return context.json({ error: 'UNAUTHORIZED: Missing bearer token.' }, 401)
+  const ticketId = context.req.param('ticketId')
+  let body: { action?: string; serviceStationId?: string | null; note?: string | null }
+  try {
+    body = await context.req.json()
+  } catch {
+    return context.json({ error: 'Invalid JSON request body.' }, 400)
+  }
+
+  const result = await callSupabaseRpc(context, token, 'queue_transition_ticket', {
+    p_ticket_id: ticketId,
+    p_action: body.action ?? '',
+    p_service_station_id: body.serviceStationId ?? null,
+    p_note: body.note ?? null,
+  })
+  if (!result.ok) return context.json({ error: result.error }, result.status as 400 | 401 | 403 | 404 | 409 | 500 | 502 | 503)
+  return context.json(result.data)
+})
+
+app.post('/api/queue/:businessId/sync', async (context) => {
+  const token = extractBearerToken(context)
+  if (!token) return context.json({ error: 'UNAUTHORIZED: Missing bearer token.' }, 401)
+  const businessId = context.req.param('businessId')
+
+  let body: {
+    operations?: Array<{
+      opId: string
+      deviceId: string
+      opType: 'register_ticket' | 'transition_ticket'
+      payload: Record<string, unknown>
+    }>
+  }
+  try {
+    body = await context.req.json()
+  } catch {
+    return context.json({ error: 'Invalid JSON request body.' }, 400)
+  }
+
+  const ops = Array.isArray(body.operations) ? body.operations.slice(0, 50) : []
+  const results: Array<{ opId: string; ok: boolean; data?: unknown; error?: string }> = []
+  const localToServerTicketId = new Map<string, string>()
+
+  for (const op of ops) {
+    if (op.opType === 'register_ticket') {
+      const p = op.payload
+      const res = await callSupabaseRpc<{ ticket?: { id?: string } }>(context, token, 'queue_register_ticket', {
+        p_business_id: businessId,
+        p_customer_name: p.customerName ?? '',
+        p_customer_phone: p.customerPhone ?? '',
+        p_customer_email: p.customerEmail ?? null,
+        p_customer_id: p.customerId ?? null,
+        p_service_category_id: p.serviceCategoryId ?? null,
+        p_service_station_id: p.serviceStationId ?? null,
+        p_priority: Number(p.priority ?? 0),
+        p_notes: p.notes ?? null,
+        p_source: 'offline_sync',
+        p_client_op_id: op.opId,
+        p_device_id: op.deviceId,
+      })
+      if (res.ok) {
+        const localId = typeof p.localTicketId === 'string' ? p.localTicketId : ''
+        const serverId = res.data?.ticket?.id
+        if (localId && serverId) localToServerTicketId.set(localId, serverId)
+        results.push({ opId: op.opId, ok: true, data: res.data })
+      } else {
+        results.push({ opId: op.opId, ok: false, error: res.error })
+      }
+    } else if (op.opType === 'transition_ticket') {
+      const p = op.payload
+      const rawTicketId = String(p.ticketId ?? '')
+      const resolvedTicketId = localToServerTicketId.get(rawTicketId) || rawTicketId
+      const res = await callSupabaseRpc(context, token, 'queue_transition_ticket', {
+        p_ticket_id: resolvedTicketId,
+        p_action: String(p.action ?? ''),
+        p_service_station_id: p.serviceStationId ?? null,
+        p_note: p.note ?? null,
+      })
+      if (res.ok) results.push({ opId: op.opId, ok: true, data: res.data })
+      else results.push({ opId: op.opId, ok: false, error: res.error })
+    } else {
+      results.push({ opId: op.opId, ok: false, error: 'Unknown operation type.' })
+    }
+  }
+
+  return context.json({ server_now: new Date().toISOString(), results })
+})
+
+app.post('/api/queue/:businessId/display-token/regenerate', async (context) => {
+  const token = extractBearerToken(context)
+  if (!token) return context.json({ error: 'UNAUTHORIZED: Missing bearer token.' }, 401)
+  const businessId = context.req.param('businessId')
+  const result = await callSupabaseRpc(context, token, 'queue_regenerate_display_token', {
+    p_business_id: businessId,
+  })
+  if (!result.ok) return context.json({ error: result.error }, result.status as 400 | 401 | 403 | 500 | 502 | 503)
+  return context.json(result.data)
+})
+
+// ----------------------------------------------------------------------------
+// STRIZH QUEUE — PUBLIC (NO-LOGIN) SELF-REGISTRATION, TRACKING & RADAR BOARD
+// ----------------------------------------------------------------------------
+app.get('/api/public/q/:slug/info', async (context) => {
+  const slug = context.req.param('slug')
+  const result = await callPublicSupabaseRpc(context, 'public_get_registration_info', { p_slug: slug })
+  if (!result.ok) return context.json({ error: result.error }, result.status as 400 | 404 | 500 | 502 | 503)
+  return context.json(result.data)
+})
+
+app.post('/api/public/q/:slug/register', async (context) => {
+  const slug = context.req.param('slug')
+  let body: { name?: string; phone?: string; serviceCategoryId?: string | null; notes?: string; consent?: boolean }
+  try {
+    body = await context.req.json()
+  } catch {
+    return context.json({ error: 'Invalid JSON request body.' }, 400)
+  }
+  const ipHash = await hashClientIp(context)
+  const result = await callPublicSupabaseRpc(context, 'public_register_customer', {
+    p_slug: slug,
+    p_name: body.name ?? '',
+    p_phone: body.phone ?? '',
+    p_service_category_id: body.serviceCategoryId ?? null,
+    p_notes: body.notes ?? null,
+    p_consent: Boolean(body.consent),
+    p_ip_hash: ipHash,
+  })
+  if (!result.ok) return context.json({ error: result.error }, result.status as 400 | 404 | 429 | 500 | 502 | 503)
+  return context.json(result.data, 201)
+})
+
+app.get('/api/public/ticket/:token', async (context) => {
+  const ticketToken = context.req.param('token')
+  const result = await callPublicSupabaseRpc(context, 'public_get_ticket_status', { p_public_token: ticketToken })
+  if (!result.ok) return context.json({ error: result.error }, result.status as 404 | 500 | 502 | 503)
+  return context.json(result.data)
+})
+
+app.get('/api/public/q/:slug/board', async (context) => {
+  const slug = context.req.param('slug')
+  const displayToken = context.req.query('token') || context.req.header('x-display-token') || ''
+  if (!displayToken) {
+    return context.json({ error: 'FORBIDDEN: Display access token is required.' }, 403)
+  }
+  const result = await callPublicSupabaseRpc(context, 'public_get_radar_board', {
+    p_slug: slug,
+    p_display_token: displayToken,
+  })
+  if (!result.ok) return context.json({ error: result.error }, result.status as 403 | 404 | 500 | 502 | 503)
+  return context.json(result.data)
+})
 
 // ----------------------------------------------------------------------------
 // CUSTOMER BILLING & 48-HOUR TEMPORARY ACCESS API

@@ -46,13 +46,13 @@ export function BrandPanel({ mobileLanding = false, onContinue }: BrandPanelProp
             <StrizhLogoMark className="brand-logo-svg" />
             <div className="brand-wordmark">
               <span className="brand-word-top">STRIZH</span>
-              <span className="brand-word-bottom">Orders</span>
+              <span className="brand-word-bottom">Queue</span>
             </div>
           </div>
 
           <div className="brand-tagline-row">
             <span className="tagline-wing tagline-wing-left" aria-hidden="true" />
-            <p className="brand-tagline">Manage. Track. Grow.</p>
+            <p className="brand-tagline">Queue. Serve. Grow.</p>
             <span className="tagline-wing tagline-wing-right" aria-hidden="true" />
           </div>
         </header>
@@ -60,16 +60,14 @@ export function BrandPanel({ mobileLanding = false, onContinue }: BrandPanelProp
         <div className="brand-divider anim-fade-up" style={{ animationDelay: '0.1s' }} aria-hidden="true" />
 
         <h1 className="brand-headline anim-fade-up" style={{ animationDelay: '0.16s' }}>
-          Your complete
+          Simple queue
           <br />
-          order management
-          <br />
-          solution for
+          management for
           <br />
           <span className="brand-headline-accent">
-            WhatsApp, Instagram &amp;
+            Salons, Clinics,
             <br />
-            TikTok sellers.
+            Offices &amp; Service Teams.
           </span>
         </h1>
 
@@ -78,19 +76,19 @@ export function BrandPanel({ mobileLanding = false, onContinue }: BrandPanelProp
             <span className="benefit-badge badge-green">
               <CheckBadgeIcon />
             </span>
-            <span>Track orders easily</span>
+            <span>Register customers &amp; QR check-in</span>
           </li>
           <li className="anim-fade-up" style={{ animationDelay: '0.31s' }}>
             <span className="benefit-badge badge-blue">
               <WalletBadgeIcon />
             </span>
-            <span>Record payments</span>
+            <span>Call next customer in one click</span>
           </li>
           <li className="anim-fade-up" style={{ animationDelay: '0.38s' }}>
             <span className="benefit-badge badge-yellow">
               <GrowthBadgeIcon />
             </span>
-            <span>Grow your business</span>
+            <span>Live Radar Board &amp; offline mode</span>
           </li>
         </ul>
       </div>
@@ -192,7 +190,7 @@ export function BrandPanel({ mobileLanding = false, onContinue }: BrandPanelProp
                         </svg>
                       </span>
                     </div>
-                    <span className="phone-order-label">Order Placed!</span>
+                    <span className="phone-order-label">Ticket A048 Ready!</span>
                   </div>
                 </div>
               </div>
