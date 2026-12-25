@@ -1,0 +1,40 @@
+{
+  "name": "strizhorder",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "cf dev",
+    "build": "tsc -b && vite build",
+    "test": "node --test tests/temp-access-policy.test.ts",
+    "lint": "oxlint",
+    "preview": "vite preview",
+    "deploy": "cf deploy"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.121.0",
+    "hono": "5.0.5",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "standardwebhooks": "1.4.2"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "2.2.3",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "5.1.4",
+    "cf": "1.4.0",
+    "oxlint": "^1.98.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "~7.1.2",
+    "vite": "7.3.8",
+    "wrangler": "4.177.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261217.1": true,
+    "esbuild@0.27.7": true
+  }
+}

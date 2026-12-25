@@ -1,0 +1,13 @@
+SUPABASE_URL=https://your-project-ref.supabase.co
+SUPABASE_ANON_KEY=your-supabase-anon-or-publishable-key
+YOOLO_API_KEY=replace-with-rotated-yoola-key
+YOOLO_SENDER=YoolaSMS
+SEND_SMS_HOOK_SECRET=v1,whsec_generate-this-in-supabase-auth-hooks
+BREVO_API_KEY=replace-with-rotated-brevo-api-key
+BREVO_SMTP_HOST=smtp-relay.brevo.com
+BREVO_SMTP_PORT=587
+BREVO_SMTP_LOGIN=your-brevo-smtp-login
+BREVO_SENDER_EMAIL=no-reply@your-verified-domain.com
+BREVO_SENDER_NAME=STRIZH Orders
+SEND_EMAIL_HOOK_SECRET=v1,whsec_generate-this-in-supabase-auth-hooks
+R2_PUBLIC_BASE_URL=https://media.your-domain.com

@@ -1,0 +1,17 @@
+{
+  "name": "STRIZH Orders",
+  "short_name": "STRIZH",
+  "description": "Manage. Track. Grow. Order management for WhatsApp, Instagram & TikTok sellers.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#010f2c",
+  "theme_color": "#041942",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
