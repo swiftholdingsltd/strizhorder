@@ -2,131 +2,75 @@ import { useEffect, useState, type FormEvent } from 'react'
 import type { User } from '@supabase/supabase-js'
 import { setAuthRemember, supabase } from './lib/supabase'
 import { BrandPanel } from './components/BrandPanel'
-import { QueueDashboard, type QueueSection } from './components/QueueDashboard'
-import { SuperadminDashboard } from './components/SuperadminDashboard'
-import { PublicRegistrationPage } from './components/PublicRegistrationPage'
-import { PublicTicketTracker } from './components/PublicTicketTracker'
-import { PublicRadarBoard } from './components/PublicRadarBoard'
+import { Dashboard } from './components/Dashboard'
 import { LegalPage, type LegalDocType } from './components/LegalModal'
-import { OnboardingWizard } from './components/OnboardingWizard'
-import { PlanSelectorScreen } from './components/PlanSelectorScreen'
-import { UserIcon } from './components/DashboardIcons'
-import { dbUpdateBusinessProfile, dbUpdateSubscriptionPlan, loadLiveWorkspace } from './lib/db'
-import type { PlanCode } from './lib/plans'
 import {
   ArrowLeftIcon,
-  BottomWaveBanner,
+  ArrowRightIcon,
+  CheckCircleEmeraldIcon,
   EyeIcon,
   EyeOffIcon,
-  ForgotPasswordIllustration,
   GoogleLogo,
   HashIcon,
+  HomeNavIcon,
+  InfoCircleBlueIcon,
+  InfoNavIcon,
+  LaptopHubIllustration,
+  LikyCoderLogoMark,
   LockIcon,
   MailIcon,
-  MobileCurvedHeader,
-  PhoneIcon,
-  ResetSentIllustration,
+  MoonIcon,
+  ResetEnvelopeIllustration,
+  SecurityShieldIllustration,
   SendPlaneIcon,
+  ShieldCheckSmallIcon,
   SignInArrowIcon,
-  StoreIcon,
-  StrizhLogoMark,
+  StarNavIcon,
+  SunIcon,
+  SupportNavIcon,
+  UserIcon,
   UserPlusIcon,
 } from './components/Icons'
 
-type AuthView = 'login' | 'signup' | 'forgot' | 'reset-sent' | 'verify' | 'reset' | 'onboarding' | 'choose-plan' | 'ready' | 'dashboard' | 'superadmin'
-type Verification = { identifier: string; type: 'signup' | 'sms' | 'recovery' }
+type AuthView = 'login' | 'signup' | 'forgot' | 'reset-sent' | 'verify' | 'reset' | 'dashboard'
+type Verification = { email: string; type: 'signup' | 'recovery' }
+type NavModal = 'features' | 'about' | 'support' | null
 
-const DASHBOARD_SCREEN_MAP: Record<string, QueueSection> = {
-  dashboard: 'dashboard',
-  queue: 'queue',
-  customers: 'customers',
-  team: 'team',
-  reports: 'reports',
-  settings: 'settings',
-  subscription: 'settings',
-  notifications: 'notifications',
+function getInitialScreen(): AuthView {
+  if (typeof window === 'undefined') return 'login'
+  const screen = new URLSearchParams(window.location.search).get('screen')
+  if (screen === 'dashboard') return 'dashboard'
+  if (screen === 'signup') return 'signup'
+  if (screen === 'forgot') return 'forgot'
+  if (screen === 'reset-sent') return 'reset-sent'
+  if (screen === 'verify') return 'verify'
+  if (screen === 'reset') return 'reset'
+  return 'login'
 }
 
-type PublicRoute =
-  | { kind: 'register'; slug: string }
-  | { kind: 'ticket'; token: string }
-  | { kind: 'board'; slug: string; token: string }
-  | null
-
-function parsePublicRoute(): PublicRoute {
-  if (typeof window === 'undefined') return null
-  const path = window.location.pathname
-  const params = new URLSearchParams(window.location.search)
-
-  const regMatch = path.match(/^\/q\/([^/]+)\/register\/?$/i)
-  if (regMatch) return { kind: 'register', slug: decodeURIComponent(regMatch[1]) }
-
-  const ticketMatch = path.match(/^\/q\/ticket\/([^/]+)\/?$/i)
-  if (ticketMatch) return { kind: 'ticket', token: decodeURIComponent(ticketMatch[1]) }
-
-  const boardMatch = path.match(/^\/q\/([^/]+)\/board\/?$/i)
-  if (boardMatch) {
-    return {
-      kind: 'board',
-      slug: decodeURIComponent(boardMatch[1]),
-      token: params.get('token') || '',
-    }
-  }
-  return null
-}
-
-function getInitialScreen(): {
-  view: AuthView
-  mobileLanding: boolean
-  pinLanding: boolean
-  dashboardSection: QueueSection
-} {
-  if (typeof window === 'undefined') {
-    return { view: 'login', mobileLanding: false, pinLanding: false, dashboardSection: 'dashboard' }
-  }
-  const params = new URLSearchParams(window.location.search)
-  const screen = params.get('screen')
-  const pathname = window.location.pathname.toLowerCase()
-  const isMobile = window.matchMedia('(max-width: 768px)').matches
-
-  if (pathname === '/superadmin' || pathname.startsWith('/superadmin/') || screen === 'superadmin') {
-    return { view: 'superadmin', mobileLanding: false, pinLanding: false, dashboardSection: 'dashboard' }
-  }
-
-  if (screen && DASHBOARD_SCREEN_MAP[screen]) {
-    return {
-      view: 'dashboard',
-      mobileLanding: false,
-      pinLanding: false,
-      dashboardSection: DASHBOARD_SCREEN_MAP[screen],
-    }
-  }
-  if (screen === 'landing') return { view: 'login', mobileLanding: true, pinLanding: true, dashboardSection: 'dashboard' }
-  if (screen === 'login') return { view: 'login', mobileLanding: false, pinLanding: false, dashboardSection: 'dashboard' }
-  if (screen === 'signup') return { view: 'signup', mobileLanding: false, pinLanding: false, dashboardSection: 'dashboard' }
-  if (screen === 'forgot') return { view: 'forgot', mobileLanding: false, pinLanding: false, dashboardSection: 'dashboard' }
-  if (screen === 'reset-sent') return { view: 'reset-sent', mobileLanding: false, pinLanding: false, dashboardSection: 'dashboard' }
-  if (screen === 'onboarding') return { view: 'onboarding', mobileLanding: false, pinLanding: false, dashboardSection: 'dashboard' }
-  if (screen === 'plans') return { view: 'choose-plan', mobileLanding: false, pinLanding: false, dashboardSection: 'dashboard' }
-  if (screen === 'ready') return { view: 'ready', mobileLanding: false, pinLanding: false, dashboardSection: 'dashboard' }
-
-  return { view: 'login', mobileLanding: isMobile, pinLanding: false, dashboardSection: 'dashboard' }
+function formatFooterClock(date: Date): string {
+  const monthDayYear = date.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  })
+  const hh = String(date.getHours()).padStart(2, '0')
+  const mm = String(date.getMinutes()).padStart(2, '0')
+  return `${monthDayYear} • ${hh}:${mm}`
 }
 
 function App() {
-  const publicRoute = parsePublicRoute()
-  const initial = getInitialScreen()
-  const [view, setView] = useState<AuthView>(initial.view)
-  const [dashboardSection, setDashboardSection] = useState<QueueSection>(initial.dashboardSection)
-  const [showMobileLanding, setShowMobileLanding] = useState(initial.mobileLanding)
-  const [pinMobileLanding, setPinMobileLanding] = useState(initial.pinLanding)
+  const [view, setView] = useState<AuthView>(getInitialScreen)
+  const [darkMode, setDarkMode] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false
+    return localStorage.getItem('likycoder_theme') === 'dark'
+  })
+  const [nowText, setNowText] = useState<string>(() => formatFooterClock(new Date()))
+  const [navModal, setNavModal] = useState<NavModal>(null)
 
   const [user, setUser] = useState<User | null>(null)
-  const [identifier, setIdentifier] = useState('')
+  const [email, setEmail] = useState('')
   const [fullName, setFullName] = useState('')
-  const [businessName, setBusinessName] = useState('')
-  const [signupEmail, setSignupEmail] = useState('')
-  const [signupPhone, setSignupPhone] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [code, setCode] = useState('')
@@ -136,7 +80,7 @@ function App() {
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState('')
+  const [notice, setNotice] = useState<{ kind: 'error' | 'info' | 'success'; text: string } | null>(null)
   const [verification, setVerification] = useState<Verification | null>(null)
   const [legalDoc, setLegalDoc] = useState<LegalDocType | null>(() => {
     if (typeof window === 'undefined') return null
@@ -145,15 +89,16 @@ function App() {
     if (screen === 'privacy') return 'privacy'
     return null
   })
-  const [selectedInitialPlan, setSelectedInitialPlan] = useState<PlanCode>('free')
 
   useEffect(() => {
-    if (!showMobileLanding || pinMobileLanding) return
-    const timer = window.setTimeout(() => {
-      setShowMobileLanding(false)
-    }, 3800)
-    return () => window.clearTimeout(timer)
-  }, [showMobileLanding, pinMobileLanding])
+    document.documentElement.dataset.theme = darkMode ? 'dark' : 'light'
+    localStorage.setItem('likycoder_theme', darkMode ? 'dark' : 'light')
+  }, [darkMode])
+
+  useEffect(() => {
+    const id = window.setInterval(() => setNowText(formatFooterClock(new Date())), 30_000)
+    return () => window.clearInterval(id)
+  }, [])
 
   useEffect(() => {
     if (otpCooldown <= 0) return
@@ -167,47 +112,23 @@ function App() {
     if (!supabase) return
     let active = true
     const hasExplicitScreen =
-      typeof window !== 'undefined' &&
-      (Boolean(new URLSearchParams(window.location.search).get('screen')) ||
-        window.location.pathname.toLowerCase().startsWith('/superadmin'))
-
-    async function routeSignedInUser(signedInUser: User) {
-      if (!active) return
-      setShowMobileLanding(false)
-      if (hasExplicitScreen) return
-      const workspace = await loadLiveWorkspace(signedInUser).catch(() => null)
-      if (!active) return
-      if (workspace) {
-        setBusinessName(workspace.business.name)
-        setSelectedInitialPlan(workspace.subscription.planCode)
-        if (!workspace.business.onboardingCompleted) {
-          setView('onboarding')
-          return
-        }
-        if (!workspace.business.planSelected) {
-          setView('choose-plan')
-          return
-        }
-      }
-      setView('dashboard')
-    }
+      typeof window !== 'undefined' && Boolean(new URLSearchParams(window.location.search).get('screen'))
 
     supabase.auth.getSession().then(({ data }) => {
       if (!active) return
       const sessionUser = data.session?.user ?? null
       setUser(sessionUser)
-      if (sessionUser) {
-        routeSignedInUser(sessionUser)
+      if (sessionUser && !hasExplicitScreen) {
+        setView('dashboard')
       }
     })
     const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
       const nextUser = session?.user ?? null
       setUser(nextUser)
       if (event === 'PASSWORD_RECOVERY') {
-        setShowMobileLanding(false)
         setView('reset')
       } else if (nextUser && event === 'SIGNED_IN') {
-        routeSignedInUser(nextUser)
+        setView('dashboard')
       } else if (event === 'SIGNED_OUT') {
         setView('login')
       }
@@ -219,13 +140,13 @@ function App() {
   }, [])
 
   function resetNotice() {
-    setMessage('')
+    setNotice(null)
     setCode('')
   }
 
   function goToView(next: AuthView) {
-    setShowMobileLanding(false)
     setView(next)
+    setNavModal(null)
     resetNotice()
   }
 
@@ -233,19 +154,21 @@ function App() {
     event.preventDefault()
     resetNotice()
     if (!supabase) {
-      setMessage('Supabase is not configured. Check the local VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY values.')
+      setNotice({ kind: 'error', text: 'Supabase is not configured. Check your environment keys.' })
       return
     }
-    const value = identifier.trim()
-    const isEmail = value.includes('@')
-    const credentials = isEmail ? { email: value, password } : { phone: value, password }
+    const targetEmail = email.trim()
+    if (!targetEmail) {
+      setNotice({ kind: 'error', text: 'Enter your email address to sign in.' })
+      return
+    }
     setBusy(true)
     try {
       setAuthRemember(remember)
-      const { error } = await supabase.auth.signInWithPassword(credentials)
+      const { error } = await supabase.auth.signInWithPassword({ email: targetEmail, password })
       if (error) throw error
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Unable to complete sign-in.')
+      setNotice({ kind: 'error', text: error instanceof Error ? error.message : 'Unable to complete sign-in.' })
     } finally {
       setBusy(false)
     }
@@ -255,45 +178,43 @@ function App() {
     event.preventDefault()
     resetNotice()
     if (!agreeTerms) {
-      setMessage('Please agree to the Terms of Service and Privacy Policy to continue.')
+      setNotice({ kind: 'error', text: 'Please agree to the Terms of Service and Privacy Policy to continue.' })
       return
     }
     if (password.length < 8) {
-      setMessage('Use a password with at least 8 characters.')
+      setNotice({ kind: 'error', text: 'Use a password with at least 8 characters.' })
       return
     }
     if (password !== confirmPassword) {
-      setMessage('The passwords do not match.')
+      setNotice({ kind: 'error', text: 'The passwords do not match.' })
       return
     }
     if (!supabase) {
-      setMessage('Supabase is not configured. Check the local VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY values.')
+      setNotice({ kind: 'error', text: 'Supabase is not configured. Check your environment keys.' })
       return
     }
-    const email = signupEmail.trim()
-    const phone = signupPhone.trim()
-    const name = businessName.trim()
+    const targetEmail = email.trim()
     setBusy(true)
     try {
-      const options = {
-        emailRedirectTo: window.location.origin,
-        data: { full_name: fullName.trim(), business_name: name, phone },
-      }
-      const { data, error } = email
-        ? await supabase.auth.signUp({ email, password, options })
-        : await supabase.auth.signUp({ phone, password, options })
+      const { data, error } = await supabase.auth.signUp({
+        email: targetEmail,
+        password,
+        options: {
+          emailRedirectTo: window.location.origin,
+          data: { full_name: fullName.trim() },
+        },
+      })
       if (error) throw error
       if (data.session) {
-        setView('onboarding')
+        setView('dashboard')
         return
       }
-      const target = email || phone
-      setVerification({ identifier: target, type: email ? 'signup' : 'sms' })
+      setVerification({ email: targetEmail, type: 'signup' })
       setOtpCooldown(60)
       setView('verify')
-      setMessage(`Enter the 6-digit verification code sent to ${target}.`)
+      setNotice({ kind: 'info', text: `We sent a 6-digit verification code to ${targetEmail}.` })
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Unable to create your account.')
+      setNotice({ kind: 'error', text: error instanceof Error ? error.message : 'Unable to create your account.' })
     } finally {
       setBusy(false)
     }
@@ -302,64 +223,64 @@ function App() {
   async function requestPasswordReset(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     resetNotice()
-    const target = identifier.trim()
-    if (!target) {
-      setMessage('Enter your email address or phone number.')
+    const targetEmail = email.trim()
+    if (!targetEmail || !targetEmail.includes('@')) {
+      setNotice({ kind: 'error', text: 'Please enter a valid email address.' })
       return
     }
     if (!supabase) {
-      setMessage('Supabase is not configured. Check the local VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY values.')
+      setNotice({ kind: 'error', text: 'Supabase is not configured. Check your environment keys.' })
       return
     }
     setBusy(true)
-    if (target.includes('@')) {
-      const { error } = await supabase.auth.resetPasswordForEmail(target, { redirectTo: window.location.origin })
-      setBusy(false)
-      if (error) setMessage(error.message)
-      else {
-        setVerification({ identifier: target, type: 'recovery' })
-        setView('reset-sent')
-      }
+    const { error } = await supabase.auth.resetPasswordForEmail(targetEmail, {
+      redirectTo: window.location.origin,
+    })
+    setBusy(false)
+    if (error) {
+      setNotice({ kind: 'error', text: error.message })
     } else {
-      const { error } = await supabase.auth.signInWithOtp({ phone: target, options: { shouldCreateUser: false } })
-      setBusy(false)
-      if (error) setMessage(error.message)
-      else {
-        setVerification({ identifier: target, type: 'sms' })
-        setView('verify')
-        setMessage(`Enter the verification code sent to ${target}.`)
-      }
+      setVerification({ email: targetEmail, type: 'recovery' })
+      setOtpCooldown(60)
+      setView('reset-sent')
     }
   }
 
-  async function verifyCode(event: FormEvent<HTMLFormElement>) {
+  async function verifyEmailOtp(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     resetNotice()
     if (!supabase || !verification) return
     setBusy(true)
-    const identity = verification.identifier.includes('@')
-      ? { email: verification.identifier, token: code.trim(), type: verification.type === 'recovery' ? 'recovery' as const : 'signup' as const }
-      : { phone: verification.identifier, token: code.trim(), type: 'sms' as const }
-    const { error } = await supabase.auth.verifyOtp(identity)
+    const { error } = await supabase.auth.verifyOtp({
+      email: verification.email,
+      token: code.trim(),
+      type: verification.type === 'recovery' ? 'recovery' : 'signup',
+    })
     setBusy(false)
-    if (error) setMessage(error.message)
-    else if (verification.type === 'recovery') setView('reset')
-    else if (verification.type === 'signup') setView('onboarding')
-    else setView('dashboard')
+    if (error) {
+      setNotice({ kind: 'error', text: error.message })
+    } else if (verification.type === 'recovery') {
+      setView('reset')
+      setNotice({ kind: 'success', text: 'Code verified. Choose your new password below.' })
+    } else {
+      setView('dashboard')
+      setNotice({ kind: 'success', text: 'Your email has been verified!' })
+    }
   }
 
   async function resendOtpCode() {
     if (!supabase || !verification || otpCooldown > 0) return
     setBusy(true)
-    const target = verification.identifier
-    const { error } = target.includes('@')
-      ? await supabase.auth.resend({ type: 'signup', email: target })
-      : await supabase.auth.signInWithOtp({ phone: target })
+    const result =
+      verification.type === 'recovery'
+        ? await supabase.auth.resetPasswordForEmail(verification.email, { redirectTo: window.location.origin })
+        : await supabase.auth.resend({ type: 'signup', email: verification.email })
     setBusy(false)
-    if (error) setMessage(error.message)
-    else {
+    if (result.error) {
+      setNotice({ kind: 'error', text: result.error.message })
+    } else {
       setOtpCooldown(60)
-      setMessage(`A fresh 6-digit code was sent to ${target}. Previous codes are now invalid.`)
+      setNotice({ kind: 'info', text: `A fresh 6-digit code was sent to ${verification.email}.` })
     }
   }
 
@@ -368,88 +289,45 @@ function App() {
     resetNotice()
     if (!supabase) return
     if (password.length < 8) {
-      setMessage('Use a password with at least 8 characters.')
+      setNotice({ kind: 'error', text: 'Use a password with at least 8 characters.' })
       return
     }
     if (password !== confirmPassword) {
-      setMessage('The passwords do not match.')
+      setNotice({ kind: 'error', text: 'The passwords do not match.' })
       return
     }
     setBusy(true)
     const { error } = await supabase.auth.updateUser({ password })
     setBusy(false)
-    if (error) setMessage(error.message)
-    else {
+    if (error) {
+      setNotice({ kind: 'error', text: error.message })
+    } else {
+      setPassword('')
+      setConfirmPassword('')
       setView('dashboard')
-      setMessage('Your password has been updated.')
+      setNotice({ kind: 'success', text: 'Your password has been updated.' })
     }
   }
 
   async function continueWithGoogle() {
     resetNotice()
     if (!supabase) {
-      setMessage('Supabase is not configured. Check the local VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY values.')
+      setNotice({ kind: 'error', text: 'Supabase is not configured. Check your environment keys.' })
       return
     }
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: { redirectTo: window.location.origin },
     })
-    if (error) setMessage(error.message)
+    if (error) setNotice({ kind: 'error', text: error.message })
   }
 
   async function signOut() {
     await supabase?.auth.signOut()
     setUser(null)
-    setView('login')
     setPassword('')
-    resetNotice()
-  }
-
-  async function handleInitialPlanChoice(planCode: PlanCode) {
-    setSelectedInitialPlan(planCode)
-    if (user) {
-      const workspace = await loadLiveWorkspace(user).catch(() => null)
-      if (workspace) {
-        if (planCode === 'free') {
-          await dbUpdateSubscriptionPlan(workspace.business.id, 'free').catch(() => undefined)
-        }
-        await dbUpdateBusinessProfile(workspace.business.id, {
-          onboardingCompleted: true,
-          planSelected: true,
-        }).catch(() => undefined)
-      }
-    }
-    if (planCode !== 'free') {
-      setDashboardSection('settings')
-      setView('dashboard')
-      return
-    }
-    setView('ready')
-  }
-
-  // Public No-Login Queue Routes (Self-Registration, Private Ticket Tracker, Radar Board)
-  if (publicRoute?.kind === 'register') {
-    return <PublicRegistrationPage slug={publicRoute.slug} />
-  }
-  if (publicRoute?.kind === 'ticket') {
-    return <PublicTicketTracker token={publicRoute.token} />
-  }
-  if (publicRoute?.kind === 'board') {
-    return <PublicRadarBoard slug={publicRoute.slug} displayToken={publicRoute.token} />
-  }
-
-  if (view === 'superadmin') {
-    return (
-      <SuperadminDashboard
-        user={user}
-        onSignOut={signOut}
-        onExitToApp={() => {
-          window.history.replaceState({}, '', '/')
-          setView(user ? 'dashboard' : 'login')
-        }}
-      />
-    )
+    setConfirmPassword('')
+    goToView('login')
   }
 
   if (legalDoc) {
@@ -458,57 +336,12 @@ function App() {
 
   if (view === 'dashboard') {
     return (
-      <QueueDashboard
+      <Dashboard
         user={user}
-        initialSection={dashboardSection}
+        darkMode={darkMode}
+        onToggleTheme={() => setDarkMode((prev) => !prev)}
         onSignOut={signOut}
       />
-    )
-  }
-
-  if (view === 'onboarding') {
-    return (
-      <OnboardingWizard
-        user={user}
-        initialBusinessName={businessName}
-        initialEmail={signupEmail || user?.email || ''}
-        initialPhone={signupPhone || user?.phone || ''}
-        onComplete={() => setView('choose-plan')}
-      />
-    )
-  }
-
-  if (view === 'choose-plan') {
-    return (
-      <PlanSelectorScreen
-        businessName={businessName || (user?.user_metadata?.business_name as string | undefined) || 'Your Store'}
-        currentPlan={selectedInitialPlan}
-        onSelectPlan={handleInitialPlanChoice}
-      />
-    )
-  }
-
-  if (view === 'ready') {
-    return (
-      <main className="ready-screen">
-        <div className="ready-card anim-card-enter">
-          <div className="ready-confetti" aria-hidden="true">
-            <span className="conf c1" />
-            <span className="conf c2" />
-            <span className="conf c3" />
-            <span className="conf c4" />
-            <span className="conf c5" />
-            <span className="conf c6" />
-          </div>
-          <ResetSentIllustration className="ready-check-svg" />
-          <h1>Your Queue Is Ready!</h1>
-          <p>Start registering customers and managing waiting lines effortlessly with STRIZH Queue.</p>
-          <button type="button" className="mobile-green-cta ready-cta" onClick={() => setView('dashboard')}>
-            Go to Dashboard →
-          </button>
-        </div>
-        <BottomWaveBanner className="ready-bottom-waves" />
-      </main>
     )
   }
 
@@ -516,531 +349,782 @@ function App() {
   const isSignup = view === 'signup'
   const isForgot = view === 'forgot'
   const isResetSent = view === 'reset-sent'
-  const hasMobileCurvedHeader = isSignup || isForgot || isResetSent || view === 'verify' || view === 'reset'
+  const isVerify = view === 'verify'
+  const isReset = view === 'reset'
 
   return (
-    <main className={`auth-shell ${showMobileLanding ? 'auth-shell--mobile-landing' : ''}`} data-view={view}>
-      {/* Left Desktop Brand Panel / Mobile Landing Splash */}
-      <BrandPanel
-        mobileLanding={showMobileLanding}
-        onContinue={() => {
-          setPinMobileLanding(false)
-          setShowMobileLanding(false)
-        }}
-      />
+    <div className="hub-page" data-view={view}>
+      {/* Ambient background graphics matching both reference designs */}
+      <div className="hub-bg-decor" aria-hidden="true">
+        <span className="hub-beam hub-beam-1" />
+        <span className="hub-beam hub-beam-2" />
+        <span className="hub-dot-grid hub-dot-grid-top" />
+        <span className="hub-dot-grid hub-dot-grid-left" />
+        <span className="hub-dot-grid hub-dot-grid-right" />
 
-      {/* Right Desktop Auth Panel & Mobile White Screens */}
-      <section className={`auth-panel auth-panel--${view}`} aria-label="Account authentication">
-        {hasMobileCurvedHeader && (
-          <MobileCurvedHeader
-            showBack={!isResetSent}
-            greenAccent={isResetSent}
-            onBack={() => goToView(view === 'verify' && verification?.type === 'recovery' ? 'forgot' : 'login')}
+        {/* Desktop bottom-left royal blue diagonal corner */}
+        <div className="hub-corner-ribbon">
+          <ShieldCheckSmallIcon />
+          <span>Your data, your control.</span>
+        </div>
+
+        {/* Bottom sweeping blue-cyan-emerald wave */}
+        <svg className="hub-bottom-wave" viewBox="0 0 1440 220" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="hub-wave-grad-1" x1="0" y1="60" x2="1440" y2="180" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#0a5be6" />
+              <stop offset="48%" stopColor="#0e88f8" />
+              <stop offset="82%" stopColor="#14b8e6" />
+              <stop offset="100%" stopColor="#14c87c" />
+            </linearGradient>
+            <linearGradient id="hub-wave-grad-2" x1="0" y1="90" x2="1440" y2="210" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#0744b8" />
+              <stop offset="60%" stopColor="#0a71e0" />
+              <stop offset="100%" stopColor="#0992c8" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M0 110 C 260 190, 560 205, 920 170 C 1180 145, 1340 86, 1440 34 L 1440 220 L 0 220 Z"
+            fill="url(#hub-wave-grad-1)"
+            opacity="0.92"
           />
-        )}
+          <path
+            d="M0 148 C 320 208, 690 212, 1060 176 C 1260 156, 1380 110, 1440 72 L 1440 220 L 0 220 Z"
+            fill="url(#hub-wave-grad-2)"
+          />
+        </svg>
+      </div>
 
-        <div className={`auth-card auth-card--${view} anim-card-enter`} key={view}>
-          {isLogin && (
+      {/* Desktop Top Navigation Bar (Image 2) */}
+      <header className="hub-topbar">
+        <div className="hub-topbar-inner">
+          <button type="button" className="hub-brand-btn" onClick={() => goToView('login')}>
+            <LikyCoderLogoMark className="hub-logo-svg" />
+            <span className="hub-wordmark">
+              <span className="hub-wordmark-top">likyCoder</span>
+              <span className="hub-wordmark-sub">Personal Hub</span>
+            </span>
+          </button>
+
+          <nav className="hub-nav" aria-label="Primary navigation">
             <button
               type="button"
-              className="mobile-login-logo-btn"
-              onClick={() => {
-                setPinMobileLanding(true)
-                setShowMobileLanding(true)
-              }}
-              aria-label="View Strizh Orders overview"
+              className={`hub-nav-link ${navModal === null ? 'hub-nav-link--active' : ''}`}
+              onClick={() => setNavModal(null)}
             >
-              <StrizhLogoMark className="mobile-login-logo" />
+              <HomeNavIcon />
+              <span>Home</span>
             </button>
-          )}
+            <button
+              type="button"
+              className={`hub-nav-link ${navModal === 'features' ? 'hub-nav-link--active' : ''}`}
+              onClick={() => setNavModal((curr) => (curr === 'features' ? null : 'features'))}
+            >
+              <StarNavIcon />
+              <span>Features</span>
+            </button>
+            <button
+              type="button"
+              className={`hub-nav-link ${navModal === 'about' ? 'hub-nav-link--active' : ''}`}
+              onClick={() => setNavModal((curr) => (curr === 'about' ? null : 'about'))}
+            >
+              <InfoNavIcon />
+              <span>About</span>
+            </button>
+            <button
+              type="button"
+              className={`hub-nav-link ${navModal === 'support' ? 'hub-nav-link--active' : ''}`}
+              onClick={() => setNavModal((curr) => (curr === 'support' ? null : 'support'))}
+            >
+              <SupportNavIcon />
+              <span>Support</span>
+            </button>
 
-          {/* ==================== LOGIN VIEW ==================== */}
-          {isLogin && (
-            <>
-              <h2 className="auth-heading">Welcome Back!</h2>
-              <p className="auth-subtitle">Sign in to your account</p>
+            <button
+              type="button"
+              className="hub-theme-toggle"
+              onClick={() => setDarkMode((prev) => !prev)}
+              aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+            >
+              <span className={`theme-knob ${!darkMode ? 'theme-knob--active' : ''}`}>
+                <SunIcon />
+              </span>
+              <span className={`theme-knob ${darkMode ? 'theme-knob--active' : ''}`}>
+                <MoonIcon />
+              </span>
+            </button>
+          </nav>
+        </div>
+      </header>
 
-              <form className="auth-form" onSubmit={submitLogin}>
-                <label className="input-wrap">
-                  <span className="field-icon">
-                    <MailIcon />
-                  </span>
-                  <input
-                    type="text"
-                    autoComplete="username"
-                    required
-                    value={identifier}
-                    onChange={(event) => setIdentifier(event.target.value)}
-                    placeholder="Email or Phone Number"
-                    aria-label="Email or Phone Number"
-                  />
-                </label>
+      {/* Mobile Compact Header + Contextual 3D Illustration (Image 1) */}
+      <div className="mobile-hub-header">
+        <div className="mobile-theme-wrap">
+          <button
+            type="button"
+            className="hub-theme-toggle hub-theme-toggle--sm"
+            onClick={() => setDarkMode((prev) => !prev)}
+            aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+          >
+            <span className={`theme-knob ${!darkMode ? 'theme-knob--active' : ''}`}>
+              <SunIcon />
+            </span>
+            <span className={`theme-knob ${darkMode ? 'theme-knob--active' : ''}`}>
+              <MoonIcon />
+            </span>
+          </button>
+        </div>
 
-                <label className="input-wrap">
-                  <span className="field-icon">
-                    <LockIcon />
-                  </span>
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    autoComplete="current-password"
-                    required
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
-                    placeholder="Password"
-                    aria-label="Password"
-                  />
-                  <button
-                    type="button"
-                    className="visibility-button"
-                    onClick={() => setShowPassword((shown) => !shown)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  >
-                    <span className="vis-desktop">{showPassword ? <EyeOffIcon /> : <EyeIcon />}</span>
-                    <span className="vis-mobile">{showPassword ? <EyeIcon /> : <EyeOffIcon />}</span>
-                  </button>
-                </label>
+        <button type="button" className="mobile-brand-lockup" onClick={() => goToView('login')}>
+          <LikyCoderLogoMark className="mobile-logo-svg" />
+          <span className="hub-wordmark">
+            <span className="hub-wordmark-top">likyCoder</span>
+            <span className="hub-wordmark-sub">Personal Hub</span>
+          </span>
+        </button>
 
-                <div className="form-options">
-                  <label className="remember-option">
-                    <input
-                      type="checkbox"
-                      checked={remember}
-                      onChange={(event) => {
-                        setRemember(event.target.checked)
-                        setAuthRemember(event.target.checked)
-                      }}
-                    />
-                    <span className="custom-checkbox" aria-hidden="true">
-                      <svg width="13" height="13" viewBox="0 0 14 14" fill="none">
-                        <path d="M2.6 7.4 5.6 10.4 11.4 3.8" stroke="#ffffff" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    </span>
-                    <span>Remember me</span>
-                  </label>
+        <div className="mobile-tagline-row">
+          <span className="mobile-tagline-line" aria-hidden="true" />
+          <p className="mobile-tagline">Connect • Automate • Grow</p>
+          <span className="mobile-tagline-line" aria-hidden="true" />
+        </div>
 
-                  <button type="button" className="text-button" onClick={() => goToView('forgot')}>
-                    Forgot password?
-                  </button>
-                </div>
+        <div className="mobile-illus-slot">
+          {isLogin && <LaptopHubIllustration className="mobile-laptop-illus" />}
+          {isSignup && <SecurityShieldIllustration />}
+          {(isForgot || isResetSent || isVerify || isReset) && <ResetEnvelopeIllustration />}
+        </div>
+      </div>
 
-                <button type="submit" className="primary-button" disabled={busy}>
-                  <SignInArrowIcon className="submit-icon" />
-                  <span>{busy ? 'Please wait…' : 'Sign In'}</span>
-                </button>
-              </form>
+      {/* Main Content Grid: Desktop Left Hero + Floating Auth Card */}
+      <main className="hub-main">
+        <div className="hub-grid">
+          <BrandPanel />
 
-              {message && <p className="auth-notice" role="status">{message}</p>}
+          <section className="auth-column" aria-label="Authentication">
+            <div className={`auth-card auth-card--${view}`} key={view}>
+              {/* ==================== SIGN IN ==================== */}
+              {isLogin && (
+                <>
+                  <header className="auth-card-header">
+                    <h2 className="auth-title">
+                      Welcome Back! <span className="wave-emoji" aria-hidden="true">👋</span>
+                    </h2>
+                    <p className="auth-subtitle auth-subtitle--desktop">
+                      Sign in to your <strong>likyCoder Personal Hub</strong> account
+                    </p>
+                    <p className="auth-subtitle auth-subtitle--mobile">
+                      Sign in to manage your Telegram and WhatsApp from one powerful hub.
+                    </p>
+                  </header>
 
-              <div className="or-divider">
-                <span />
-                <abbr>OR</abbr>
-                <span />
-              </div>
-
-              <div className="provider-buttons">
-                <button className="provider-button" type="button" onClick={continueWithGoogle} disabled={busy}>
-                  <GoogleLogo className="provider-logo" />
-                  <span>Continue with Google</span>
-                </button>
-              </div>
-
-              <p className="switch-auth">
-                Don&apos;t have an account?{' '}
-                <button type="button" className="text-button" onClick={() => goToView('signup')}>
-                  Sign Up
-                </button>
-              </p>
-            </>
-          )}
-
-          {/* ==================== CREATE ACCOUNT VIEW (Real External Labels!) ==================== */}
-          {isSignup && (
-            <>
-              <h2 className="auth-heading auth-heading--compact">Create Your Account</h2>
-              <p className="auth-subtitle auth-subtitle--compact">
-                Join STRIZH Orders and grow your business today
-              </p>
-
-              <form className="auth-form auth-form--signup" onSubmit={submitSignup}>
-                <div className="reg-two-col">
-                  <div className="field-group">
-                    <label className="field-label" htmlFor="reg-business">Business Name</label>
-                    <div className="input-wrap input-wrap--reg">
-                      <span className="field-icon">
-                        <StoreIcon />
-                      </span>
-                      <input
-                        id="reg-business"
-                        type="text"
-                        autoComplete="organization"
-                        required
-                        value={businessName}
-                        onChange={(event) => setBusinessName(event.target.value)}
-                        placeholder="e.g. Sarah Fashion Store"
-                      />
+                  <form className="auth-form" onSubmit={submitLogin}>
+                    <div className="field-block">
+                      <label className="field-label-row" htmlFor="login-email">
+                        <span className="field-label-icon">
+                          <MailIcon />
+                        </span>
+                        <span>Email Address</span>
+                      </label>
+                      <div className="input-shell">
+                        <span className="input-mobile-icon">
+                          <MailIcon />
+                        </span>
+                        <input
+                          id="login-email"
+                          type="email"
+                          autoComplete="email"
+                          required
+                          value={email}
+                          onChange={(event) => setEmail(event.target.value)}
+                          placeholder="Enter your email address"
+                          aria-label="Email Address"
+                        />
+                      </div>
                     </div>
+
+                    <div className="field-block">
+                      <label className="field-label-row" htmlFor="login-password">
+                        <span className="field-label-icon">
+                          <LockIcon />
+                        </span>
+                        <span>Password</span>
+                      </label>
+                      <div className="input-shell">
+                        <span className="input-mobile-icon">
+                          <LockIcon />
+                        </span>
+                        <input
+                          id="login-password"
+                          type={showPassword ? 'text' : 'password'}
+                          autoComplete="current-password"
+                          required
+                          value={password}
+                          onChange={(event) => setPassword(event.target.value)}
+                          placeholder="Enter your password"
+                          aria-label="Password"
+                        />
+                        <button
+                          type="button"
+                          className="eye-btn"
+                          onClick={() => setShowPassword((prev) => !prev)}
+                          aria-label={showPassword ? 'Hide password' : 'Show password'}
+                        >
+                          {showPassword ? <EyeIcon /> : <EyeOffIcon />}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="form-meta-row">
+                      <label className="check-control">
+                        <input
+                          type="checkbox"
+                          checked={remember}
+                          onChange={(event) => {
+                            setRemember(event.target.checked)
+                            setAuthRemember(event.target.checked)
+                          }}
+                        />
+                        <span className="check-box" aria-hidden="true">
+                          <svg width="12" height="12" viewBox="0 0 14 14" fill="none">
+                            <path d="M2.6 7.4 5.6 10.4 11.4 3.8" stroke="#ffffff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                        </span>
+                        <span>Remember me</span>
+                      </label>
+
+                      <button type="button" className="link-btn" onClick={() => goToView('forgot')}>
+                        Forgot password?
+                      </button>
+                    </div>
+
+                    <button type="submit" className="cta-primary" disabled={busy}>
+                      <SignInArrowIcon />
+                      <span>{busy ? 'Signing in…' : 'Sign In'}</span>
+                    </button>
+                  </form>
+
+                  {notice && (
+                    <p className={`auth-alert auth-alert--${notice.kind}`} role="status">
+                      {notice.text}
+                    </p>
+                  )}
+
+                  <div className="or-sep">
+                    <span />
+                    <em>or</em>
+                    <span />
                   </div>
 
-                  <div className="field-group">
-                    <label className="field-label" htmlFor="reg-fullname">Full Name</label>
-                    <div className="input-wrap input-wrap--reg">
-                      <span className="field-icon">
+                  <button type="button" className="cta-google" onClick={continueWithGoogle} disabled={busy}>
+                    <GoogleLogo />
+                    <span>Continue with Google</span>
+                  </button>
+
+                  <p className="card-footer-switch">
+                    Don&apos;t have an account?{' '}
+                    <button type="button" className="link-arrow-btn" onClick={() => goToView('signup')}>
+                      <span>Create Account</span>
+                      <ArrowRightIcon />
+                    </button>
+                  </p>
+                </>
+              )}
+
+              {/* ==================== CREATE ACCOUNT ==================== */}
+              {isSignup && (
+                <>
+                  <header className="auth-card-header">
+                    <h2 className="auth-title">Create Your Account</h2>
+                    <p className="auth-subtitle">
+                      Join likyCoder Personal Hub and take control of your messaging.
+                    </p>
+                  </header>
+
+                  <form className="auth-form auth-form--compact" onSubmit={submitSignup}>
+                    <div className="signup-field-row">
+                      <span className="signup-side-icon">
                         <UserIcon />
                       </span>
-                      <input
-                        id="reg-fullname"
-                        type="text"
-                        autoComplete="name"
-                        required
-                        value={fullName}
-                        onChange={(event) => setFullName(event.target.value)}
-                        placeholder="e.g. Sarah Kate"
-                      />
+                      <div className="signup-field-inner">
+                        <label className="signup-label" htmlFor="signup-name">Full Name</label>
+                        <div className="input-shell input-shell--sm">
+                          <input
+                            id="signup-name"
+                            type="text"
+                            autoComplete="name"
+                            required
+                            value={fullName}
+                            onChange={(event) => setFullName(event.target.value)}
+                            placeholder="Enter your full name"
+                          />
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                </div>
 
-                <div className="reg-two-col">
-                  <div className="field-group">
-                    <label className="field-label" htmlFor="reg-email">Email Address</label>
-                    <div className="input-wrap input-wrap--reg">
-                      <span className="field-icon">
+                    <div className="signup-field-row">
+                      <span className="signup-side-icon">
+                        <MailIcon />
+                      </span>
+                      <div className="signup-field-inner">
+                        <label className="signup-label" htmlFor="signup-email">Email Address</label>
+                        <div className="input-shell input-shell--sm">
+                          <input
+                            id="signup-email"
+                            type="email"
+                            autoComplete="email"
+                            required
+                            value={email}
+                            onChange={(event) => setEmail(event.target.value)}
+                            placeholder="Enter your email address"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="signup-field-row">
+                      <span className="signup-side-icon">
+                        <LockIcon />
+                      </span>
+                      <div className="signup-field-inner">
+                        <label className="signup-label" htmlFor="signup-password">Password</label>
+                        <div className="input-shell input-shell--sm">
+                          <input
+                            id="signup-password"
+                            type={showPassword ? 'text' : 'password'}
+                            autoComplete="new-password"
+                            required
+                            value={password}
+                            onChange={(event) => setPassword(event.target.value)}
+                            placeholder="Create a strong password"
+                          />
+                          <button
+                            type="button"
+                            className="eye-btn"
+                            onClick={() => setShowPassword((prev) => !prev)}
+                            aria-label={showPassword ? 'Hide password' : 'Show password'}
+                          >
+                            {showPassword ? <EyeIcon /> : <EyeOffIcon />}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="signup-field-row">
+                      <span className="signup-side-icon">
+                        <LockIcon />
+                      </span>
+                      <div className="signup-field-inner">
+                        <label className="signup-label" htmlFor="signup-confirm">Confirm Password</label>
+                        <div className="input-shell input-shell--sm">
+                          <input
+                            id="signup-confirm"
+                            type={showConfirmPassword ? 'text' : 'password'}
+                            autoComplete="new-password"
+                            required
+                            value={confirmPassword}
+                            onChange={(event) => setConfirmPassword(event.target.value)}
+                            placeholder="Confirm your password"
+                          />
+                          <button
+                            type="button"
+                            className="eye-btn"
+                            onClick={() => setShowConfirmPassword((prev) => !prev)}
+                            aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+                          >
+                            {showConfirmPassword ? <EyeIcon /> : <EyeOffIcon />}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <button type="submit" className="cta-primary" disabled={busy}>
+                      <UserPlusIcon />
+                      <span>{busy ? 'Creating Account…' : 'Create Account'}</span>
+                    </button>
+
+                    <label className="check-control check-control--terms">
+                      <input
+                        type="checkbox"
+                        checked={agreeTerms}
+                        onChange={(event) => setAgreeTerms(event.target.checked)}
+                      />
+                      <span className="check-box" aria-hidden="true">
+                        <svg width="12" height="12" viewBox="0 0 14 14" fill="none">
+                          <path d="M2.6 7.4 5.6 10.4 11.4 3.8" stroke="#ffffff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      </span>
+                      <span className="terms-text">
+                        I agree to the{' '}
+                        <button
+                          type="button"
+                          className="inline-legal-link"
+                          onClick={(event) => {
+                            event.preventDefault()
+                            setLegalDoc('terms')
+                          }}
+                        >
+                          Terms of Service
+                        </button>{' '}
+                        and{' '}
+                        <button
+                          type="button"
+                          className="inline-legal-link"
+                          onClick={(event) => {
+                            event.preventDefault()
+                            setLegalDoc('privacy')
+                          }}
+                        >
+                          Privacy Policy
+                        </button>
+                      </span>
+                    </label>
+                  </form>
+
+                  {notice && (
+                    <p className={`auth-alert auth-alert--${notice.kind}`} role="status">
+                      {notice.text}
+                    </p>
+                  )}
+
+                  <p className="card-footer-switch">
+                    Already have an account?{' '}
+                    <button type="button" className="link-arrow-btn" onClick={() => goToView('login')}>
+                      <span>Sign in</span>
+                      <ArrowRightIcon />
+                    </button>
+                  </p>
+                </>
+              )}
+
+              {/* ==================== RESET YOUR PASSWORD (Image 1 Right) ==================== */}
+              {isForgot && (
+                <>
+                  <header className="auth-card-header">
+                    <h2 className="auth-title">Reset Your Password</h2>
+                    <p className="auth-subtitle">
+                      Enter your email address and we&apos;ll send you a link to reset your password.
+                    </p>
+                  </header>
+
+                  <form className="auth-form" onSubmit={requestPasswordReset}>
+                    <div className="input-shell input-shell--always-icon">
+                      <span className="input-lead-icon">
                         <MailIcon />
                       </span>
                       <input
-                        id="reg-email"
+                        id="forgot-email"
                         type="email"
                         autoComplete="email"
                         required
-                        value={signupEmail}
-                        onChange={(event) => setSignupEmail(event.target.value)}
-                        placeholder="you@example.com"
+                        value={email}
+                        onChange={(event) => setEmail(event.target.value)}
+                        placeholder="Enter your email address"
+                        aria-label="Email Address"
                       />
                     </div>
-                  </div>
 
-                  <div className="field-group">
-                    <label className="field-label" htmlFor="reg-phone">Phone Number</label>
-                    <div className="input-wrap input-wrap--reg">
-                      <span className="field-icon">
-                        <PhoneIcon />
-                      </span>
-                      <input
-                        id="reg-phone"
-                        type="tel"
-                        autoComplete="tel"
-                        value={signupPhone}
-                        onChange={(event) => setSignupPhone(event.target.value)}
-                        placeholder="+256 700 123456"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="reg-two-col">
-                  <div className="field-group">
-                    <label className="field-label" htmlFor="reg-password">Password</label>
-                    <div className="input-wrap input-wrap--reg">
-                      <span className="field-icon">
-                        <LockIcon />
-                      </span>
-                      <input
-                        id="reg-password"
-                        type={showPassword ? 'text' : 'password'}
-                        autoComplete="new-password"
-                        required
-                        value={password}
-                        onChange={(event) => setPassword(event.target.value)}
-                        placeholder="Create a strong password"
-                      />
-                      <button
-                        type="button"
-                        className="visibility-button"
-                        onClick={() => setShowPassword((shown) => !shown)}
-                        aria-label={showPassword ? 'Hide password' : 'Show password'}
-                      >
-                        {showPassword ? <EyeIcon /> : <EyeOffIcon />}
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="field-group">
-                    <label className="field-label" htmlFor="reg-confirm">Confirm Password</label>
-                    <div className="input-wrap input-wrap--reg">
-                      <span className="field-icon">
-                        <LockIcon />
-                      </span>
-                      <input
-                        id="reg-confirm"
-                        type={showConfirmPassword ? 'text' : 'password'}
-                        autoComplete="new-password"
-                        required
-                        value={confirmPassword}
-                        onChange={(event) => setConfirmPassword(event.target.value)}
-                        placeholder="Confirm your password"
-                      />
-                      <button
-                        type="button"
-                        className="visibility-button"
-                        onClick={() => setShowConfirmPassword((shown) => !shown)}
-                        aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
-                      >
-                        {showConfirmPassword ? <EyeIcon /> : <EyeOffIcon />}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                <label className="terms-option">
-                  <input
-                    type="checkbox"
-                    checked={agreeTerms}
-                    onChange={(event) => setAgreeTerms(event.target.checked)}
-                  />
-                  <span className="custom-checkbox" aria-hidden="true">
-                    <svg width="13" height="13" viewBox="0 0 14 14" fill="none">
-                      <path d="M2.6 7.4 5.6 10.4 11.4 3.8" stroke="#ffffff" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </span>
-                  <span className="terms-copy">
-                    I agree to the{' '}
-                    <button
-                      type="button"
-                      className="inline-link inline-link-btn"
-                      onClick={(event) => {
-                        event.preventDefault()
-                        setLegalDoc('terms')
-                      }}
-                    >
-                      Terms of Service
-                    </button>{' '}
-                    and{' '}
-                    <button
-                      type="button"
-                      className="inline-link inline-link-btn"
-                      onClick={(event) => {
-                        event.preventDefault()
-                        setLegalDoc('privacy')
-                      }}
-                    >
-                      Privacy Policy
+                    <button type="submit" className="cta-primary" disabled={busy}>
+                      <SendPlaneIcon />
+                      <span>{busy ? 'Sending…' : 'Send Reset Link'}</span>
                     </button>
-                  </span>
-                </label>
+                  </form>
 
-                <button type="submit" className="primary-button primary-button--compact" disabled={busy}>
-                  <UserPlusIcon className="submit-icon" />
-                  <span>{busy ? 'Please wait…' : 'Create Account'}</span>
-                </button>
-              </form>
+                  {notice && (
+                    <p className={`auth-alert auth-alert--${notice.kind}`} role="status">
+                      {notice.text}
+                    </p>
+                  )}
 
-              {message && <p className="auth-notice" role="status">{message}</p>}
-
-              <div className="or-divider or-divider--compact">
-                <span />
-                <abbr>OR</abbr>
-                <span />
-              </div>
-
-              <button className="provider-button provider-button--compact" type="button" onClick={continueWithGoogle} disabled={busy}>
-                <GoogleLogo className="provider-logo" />
-                <span>Continue with Google</span>
-              </button>
-
-              <p className="switch-auth switch-auth--compact">
-                Already have an account?{' '}
-                <button type="button" className="text-button text-button--underline" onClick={() => goToView('login')}>
-                  Sign In
-                </button>
-              </p>
-            </>
-          )}
-
-          {/* ==================== FORGOT PASSWORD VIEW ==================== */}
-          {isForgot && (
-            <>
-              <h2 className="auth-heading">Forgot Password?</h2>
-              <p className="auth-subtitle auth-subtitle--forgot">
-                No worries! Enter your email or phone number and we&apos;ll send you a reset link.
-              </p>
-
-              <div className="auth-illustration-wrap">
-                <ForgotPasswordIllustration className="forgot-illustration" />
-              </div>
-
-              <form className="auth-form" onSubmit={requestPasswordReset}>
-                <div className="field-group">
-                  <label className="field-label" htmlFor="forgot-identifier">Email or Phone Number</label>
-                  <div className="input-wrap">
-                    <span className="field-icon">
-                      <MailIcon />
+                  <div className="info-callout">
+                    <span className="info-callout-icon">
+                      <InfoCircleBlueIcon />
                     </span>
-                    <input
-                      id="forgot-identifier"
-                      type="text"
-                      autoComplete="username"
-                      required
-                      value={identifier}
-                      onChange={(event) => setIdentifier(event.target.value)}
-                      placeholder="you@example.com or +256700123456"
-                    />
+                    <p>Check your inbox and follow the link to reset your password.</p>
                   </div>
-                </div>
 
-                <button type="submit" className="primary-button" disabled={busy}>
-                  <SendPlaneIcon className="submit-icon" />
-                  <span>{busy ? 'Sending…' : 'Send Reset Link'}</span>
-                </button>
-              </form>
+                  <p className="card-footer-switch">
+                    <button type="button" className="link-arrow-btn" onClick={() => goToView('login')}>
+                      <span>Back to Sign In</span>
+                      <ArrowLeftIcon />
+                    </button>
+                  </p>
+                </>
+              )}
 
-              {message && <p className="auth-notice" role="status">{message}</p>}
+              {/* ==================== RESET LINK SENT ==================== */}
+              {isResetSent && (
+                <div className="state-stack">
+                  <CheckCircleEmeraldIcon className="state-check-icon" />
+                  <h2 className="auth-title">Reset Link Sent!</h2>
+                  <p className="auth-subtitle">
+                    We sent a password reset link and code to <strong>{verification?.email || email}</strong>.
+                  </p>
 
-              <div className="or-divider">
-                <span />
-                <abbr>OR</abbr>
-                <span />
-              </div>
-
-              <button type="button" className="provider-button" onClick={() => goToView('login')}>
-                <ArrowLeftIcon />
-                <span>Back to Sign In</span>
-              </button>
-            </>
-          )}
-
-          {/* ==================== RESET LINK SENT VIEW ==================== */}
-          {isResetSent && (
-            <div className="reset-sent-stack">
-              <div className="auth-illustration-wrap auth-illustration-wrap--sent">
-                <ResetSentIllustration className="reset-sent-illustration" />
-              </div>
-
-              <h2 className="auth-heading">Reset Link Sent!</h2>
-              <p className="auth-subtitle auth-subtitle--sent">
-                We&apos;ve sent a password reset link to your email address.
-              </p>
-
-              <div className="inbox-callout">
-                <span className="inbox-callout-icon">
-                  <MailIcon />
-                </span>
-                <p>Check your inbox and click the link to reset your password.</p>
-              </div>
-
-              <p className="spam-note">If you don&apos;t see the email, check your spam folder.</p>
-
-              <button type="button" className="primary-button" onClick={() => goToView('login')}>
-                <ArrowLeftIcon />
-                <span>Back to Sign In</span>
-              </button>
-            </div>
-          )}
-
-          {/* ==================== OTP VERIFY VIEW (6-Digit OTP + Countdown + Resend) ==================== */}
-          {view === 'verify' && (
-            <>
-              <h2 className="auth-heading">Verify your account</h2>
-              <p className="auth-subtitle">
-                Enter the 6-digit code sent to <strong>{verification?.identifier || 'your contact'}</strong>
-              </p>
-
-              <form className="auth-form" onSubmit={verifyCode}>
-                <div className="field-group">
-                  <label className="field-label" htmlFor="otp-code-input">6-Digit OTP Code</label>
-                  <div className="input-wrap">
-                    <span className="field-icon">
-                      <HashIcon />
+                  <div className="info-callout">
+                    <span className="info-callout-icon">
+                      <InfoCircleBlueIcon />
                     </span>
-                    <input
-                      id="otp-code-input"
-                      inputMode="numeric"
-                      maxLength={6}
-                      pattern="[0-9]{6}"
-                      autoComplete="one-time-code"
-                      required
-                      value={code}
-                      onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))}
-                      placeholder="123456"
-                      className="otp-input-digits"
-                    />
+                    <p>Check your inbox (and spam folder) and follow the link, or enter the 6-digit code.</p>
                   </div>
-                </div>
 
-                <button type="submit" className="primary-button" disabled={busy || code.length < 6}>
-                  <span>{busy ? 'Verifying…' : 'Verify Code'}</span>
-                </button>
-
-                <div className="otp-footer-row">
                   <button
                     type="button"
-                    className="text-button"
-                    disabled={busy || otpCooldown > 0}
-                    onClick={resendOtpCode}
+                    className="cta-primary"
+                    onClick={() => {
+                      resetNotice()
+                      setView('verify')
+                    }}
                   >
-                    {otpCooldown > 0 ? `Resend OTP in ${otpCooldown}s` : 'Resend OTP'}
+                    <HashIcon />
+                    <span>Enter 6-Digit Reset Code</span>
                   </button>
-                  <button
-                    type="button"
-                    className="text-button"
-                    onClick={() => goToView(verification?.type === 'recovery' ? 'forgot' : 'signup')}
-                  >
-                    Change email / phone
-                  </button>
+
+                  <p className="card-footer-switch">
+                    <button type="button" className="link-arrow-btn" onClick={() => goToView('login')}>
+                      <span>Back to Sign In</span>
+                      <ArrowLeftIcon />
+                    </button>
+                  </p>
                 </div>
-              </form>
+              )}
 
-              {message && <p className="auth-notice" role="status">{message}</p>}
-            </>
-          )}
+              {/* ==================== EMAIL OTP VERIFICATION ==================== */}
+              {isVerify && (
+                <>
+                  <header className="auth-card-header">
+                    <h2 className="auth-title">
+                      {verification?.type === 'recovery' ? 'Enter Reset Code' : 'Verify Your Email'}
+                    </h2>
+                    <p className="auth-subtitle">
+                      Enter the 6-digit code sent to <strong>{verification?.email || email || 'your email'}</strong>
+                    </p>
+                  </header>
 
-          {/* ==================== SET NEW PASSWORD VIEW ==================== */}
-          {view === 'reset' && (
-            <>
-              <h2 className="auth-heading">Set a new password</h2>
-              <p className="auth-subtitle">Choose a secure password for your account</p>
+                  <form className="auth-form" onSubmit={verifyEmailOtp}>
+                    <div className="field-block">
+                      <label className="field-label-row" htmlFor="otp-input">
+                        <span className="field-label-icon">
+                          <HashIcon />
+                        </span>
+                        <span>6-Digit Verification Code</span>
+                      </label>
+                      <div className="input-shell input-shell--always-icon">
+                        <span className="input-lead-icon">
+                          <HashIcon />
+                        </span>
+                        <input
+                          id="otp-input"
+                          inputMode="numeric"
+                          maxLength={6}
+                          pattern="[0-9]{6}"
+                          autoComplete="one-time-code"
+                          required
+                          value={code}
+                          onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))}
+                          placeholder="000000"
+                          className="otp-code-field"
+                        />
+                      </div>
+                    </div>
 
-              <form className="auth-form" onSubmit={saveNewPassword}>
-                <label className="input-wrap">
-                  <span className="field-icon">
-                    <LockIcon />
-                  </span>
-                  <input
-                    type="password"
-                    autoComplete="new-password"
-                    required
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
-                    placeholder="New password"
-                    aria-label="New password"
-                  />
-                </label>
-                <label className="input-wrap">
-                  <span className="field-icon">
-                    <LockIcon />
-                  </span>
-                  <input
-                    type="password"
-                    autoComplete="new-password"
-                    required
-                    value={confirmPassword}
-                    onChange={(event) => setConfirmPassword(event.target.value)}
-                    placeholder="Confirm new password"
-                    aria-label="Confirm new password"
-                  />
-                </label>
-                <button type="submit" className="primary-button" disabled={busy}>
-                  <span>{busy ? 'Please wait…' : 'Update password'}</span>
-                </button>
-              </form>
+                    <button type="submit" className="cta-primary" disabled={busy || code.length < 6}>
+                      <span>{busy ? 'Verifying…' : 'Verify Code'}</span>
+                    </button>
 
-              {message && <p className="auth-notice" role="status">{message}</p>}
+                    <div className="form-meta-row">
+                      <button
+                        type="button"
+                        className="link-btn"
+                        disabled={busy || otpCooldown > 0}
+                        onClick={resendOtpCode}
+                      >
+                        {otpCooldown > 0 ? `Resend code in ${otpCooldown}s` : 'Resend OTP code'}
+                      </button>
+                      <button
+                        type="button"
+                        className="link-btn"
+                        onClick={() => goToView(verification?.type === 'recovery' ? 'forgot' : 'signup')}
+                      >
+                        Change email
+                      </button>
+                    </div>
+                  </form>
+
+                  {notice && (
+                    <p className={`auth-alert auth-alert--${notice.kind}`} role="status">
+                      {notice.text}
+                    </p>
+                  )}
+                </>
+              )}
+
+              {/* ==================== SET NEW PASSWORD ==================== */}
+              {isReset && (
+                <>
+                  <header className="auth-card-header">
+                    <h2 className="auth-title">Set a New Password</h2>
+                    <p className="auth-subtitle">Choose a strong password for your likyCoder Personal Hub account.</p>
+                  </header>
+
+                  <form className="auth-form" onSubmit={saveNewPassword}>
+                    <div className="field-block">
+                      <label className="field-label-row" htmlFor="new-password">
+                        <span className="field-label-icon">
+                          <LockIcon />
+                        </span>
+                        <span>New Password</span>
+                      </label>
+                      <div className="input-shell">
+                        <input
+                          id="new-password"
+                          type={showPassword ? 'text' : 'password'}
+                          autoComplete="new-password"
+                          required
+                          value={password}
+                          onChange={(event) => setPassword(event.target.value)}
+                          placeholder="Minimum 8 characters"
+                        />
+                        <button
+                          type="button"
+                          className="eye-btn"
+                          onClick={() => setShowPassword((prev) => !prev)}
+                          aria-label={showPassword ? 'Hide password' : 'Show password'}
+                        >
+                          {showPassword ? <EyeIcon /> : <EyeOffIcon />}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="field-block">
+                      <label className="field-label-row" htmlFor="confirm-new-password">
+                        <span className="field-label-icon">
+                          <LockIcon />
+                        </span>
+                        <span>Confirm Password</span>
+                      </label>
+                      <div className="input-shell">
+                        <input
+                          id="confirm-new-password"
+                          type={showConfirmPassword ? 'text' : 'password'}
+                          autoComplete="new-password"
+                          required
+                          value={confirmPassword}
+                          onChange={(event) => setConfirmPassword(event.target.value)}
+                          placeholder="Re-enter your new password"
+                        />
+                        <button
+                          type="button"
+                          className="eye-btn"
+                          onClick={() => setShowConfirmPassword((prev) => !prev)}
+                          aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+                        >
+                          {showConfirmPassword ? <EyeIcon /> : <EyeOffIcon />}
+                        </button>
+                      </div>
+                    </div>
+
+                    <button type="submit" className="cta-primary" disabled={busy}>
+                      <span>{busy ? 'Updating…' : 'Update Password'}</span>
+                    </button>
+                  </form>
+
+              {notice && (
+                <p className={`auth-alert auth-alert--${notice.kind}`} role="status">
+                  {notice.text}
+                </p>
+              )}
             </>
           )}
         </div>
-
-        <BottomWaveBanner className="mobile-bottom-waves" />
       </section>
-    </main>
+        </div>
+      </main>
+
+      {/* Lightweight Info Popover for Top Nav (Features / About / Support) */}
+      {navModal && (
+        <div className="nav-modal-backdrop" onClick={() => setNavModal(null)}>
+          <div className="nav-modal-card" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+            <div className="nav-modal-top">
+              <h3>
+                {navModal === 'features' && 'Platform Features'}
+                {navModal === 'about' && 'About likyCoder Personal Hub'}
+                {navModal === 'support' && 'Support & Security'}
+              </h3>
+              <button type="button" className="nav-modal-close" onClick={() => setNavModal(null)} aria-label="Close">
+                ×
+              </button>
+            </div>
+            {navModal === 'features' && (
+              <ul className="nav-modal-list">
+                <li><strong>Telegram Integration:</strong> Connect and manage bots, channels, and personal workflows.</li>
+                <li><strong>WhatsApp QR Pairing:</strong> Fast QR session pairing from one unified dashboard.</li>
+                <li><strong>AI Assistant (Automatic):</strong> Smart automated replies tailored to your conversations.</li>
+                <li><strong>Smart Forwarding:</strong> Route messages cleanly across Telegram &amp; WhatsApp rules.</li>
+                <li><strong>Secure &amp; Private:</strong> End-to-end controlled credentials and encrypted auth sessions.</li>
+              </ul>
+            )}
+            {navModal === 'about' && (
+              <p className="nav-modal-copy">
+                likyCoder Personal Hub brings Telegram and WhatsApp automation together in a single, clean command
+                center — built for speed, reliability, and complete control over your personal messaging data.
+              </p>
+            )}
+            {navModal === 'support' && (
+              <p className="nav-modal-copy">
+                Need help with email OTP verification, password reset, or pairing a device? Use the Reset Your Password
+                flow on this page or review our{' '}
+                <button
+                  type="button"
+                  className="inline-legal-link"
+                  onClick={() => {
+                    setNavModal(null)
+                    setLegalDoc('privacy')
+                  }}
+                >
+                  Privacy Policy
+                </button>{' '}
+                and{' '}
+                <button
+                  type="button"
+                  className="inline-legal-link"
+                  onClick={() => {
+                    setNavModal(null)
+                    setLegalDoc('terms')
+                  }}
+                >
+                  Terms of Service
+                </button>
+                .
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Desktop Bottom Status Footer Bar (Image 2) */}
+      <footer className="hub-footer">
+        <div className="hub-footer-inner">
+          <p className="hub-footer-left">
+            <strong>likyCoder Personal Hub</strong>
+            <span className="footer-dot">•</span>
+            <span>
+              Built with <span className="footer-heart" aria-label="love">❤️</span> using modern technologies
+            </span>
+          </p>
+
+          <div className="hub-footer-right">
+            <span className="status-pill">
+              <span className="status-dot" aria-hidden="true" />
+              <span>System Online</span>
+            </span>
+            <span className="footer-sep" aria-hidden="true">|</span>
+            <span className="footer-clock">{nowText}</span>
+          </div>
+        </div>
+      </footer>
+    </div>
   )
 }
 

@@ -1,11 +1,11 @@
 {
-  "name": "STRIZH Queue",
-  "short_name": "STRIZH Queue",
-  "description": "Simple, reliable queue management, QR check-in, and live Radar Board for salons, clinics, offices, and service businesses.",
+  "name": "likyCoder Personal Hub",
+  "short_name": "likyCoder Hub",
+  "description": "Your personal hub for Telegram and WhatsApp with automatic AI replies, smart forwarding, and powerful messaging tools.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#010f2c",
-  "theme_color": "#041942",
+  "background_color": "#f4f9ff",
+  "theme_color": "#0b75ff",
   "icons": [
     {
       "src": "/favicon.svg",

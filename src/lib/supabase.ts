@@ -1,15 +1,14 @@
 import { createClient } from '@supabase/supabase-js'
 
-// Public Supabase project URL & anon key (safe for browser clients; protected by PostgreSQL RLS)
-const DEFAULT_SUPABASE_URL = 'https://xcsfnejsowjbudvzzpis.supabase.co'
-const DEFAULT_SUPABASE_ANON_KEY =
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhjc2ZuZWpzb3dqYnVkdnp6cGlzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNDk1MDgsImV4cCI6MjExMzcyNTUwOH0.RL9eIMi6cdZi09icfkyuwN5jYuePuFkmAhEAJlAkPDI'
+// Public Supabase project URL & publishable key (safe for browser clients; protected by PostgreSQL RLS)
+const DEFAULT_SUPABASE_URL = 'https://ijtxnhrstcezrbsqqaor.supabase.co'
+const DEFAULT_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_NcbgCrjPgPkUUFs22qswog_hVLi2ztb'
 
 const projectUrl = (import.meta.env.VITE_SUPABASE_URL || DEFAULT_SUPABASE_URL).trim()
-const anonKey = (
-  import.meta.env.VITE_SUPABASE_ANON_KEY ||
+const publishableKey = (
   import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
-  DEFAULT_SUPABASE_ANON_KEY
+  import.meta.env.VITE_SUPABASE_ANON_KEY ||
+  DEFAULT_SUPABASE_PUBLISHABLE_KEY
 ).trim()
 
 let persistentSession = true
@@ -27,8 +26,8 @@ export function setAuthRemember(remember: boolean) {
   persistentSession = remember
 }
 
-export const supabase = projectUrl && anonKey
-  ? createClient(projectUrl, anonKey, {
+export const supabase = projectUrl && publishableKey
+  ? createClient(projectUrl, publishableKey, {
       auth: {
         storage: authStorage,
         persistSession: true,

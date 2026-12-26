@@ -1,115 +1,606 @@
 import { useId } from 'react'
 
-export function MailIcon({ className = '' }: { className?: string }) {
+export function LikyCoderLogoMark({ className = '' }: { className?: string }) {
+  const uid = useId()
   return (
-    <svg className={className} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="2.5" y="4.5" width="19" height="15" rx="2.5" />
-      <path d="M3.5 6.5 12 12.75 20.5 6.5" />
+    <svg className={className} viewBox="0 0 64 56" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id={`lc-primary-${uid}`} x1="6" y1="6" x2="46" y2="52" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#1486ff" />
+          <stop offset="55%" stopColor="#0866f5" />
+          <stop offset="100%" stopColor="#004ad6" />
+        </linearGradient>
+        <linearGradient id={`lc-cyan-${uid}`} x1="22" y1="16" x2="58" y2="48" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#3de0ff" />
+          <stop offset="55%" stopColor="#14b4ff" />
+          <stop offset="100%" stopColor="#0a7eff" />
+        </linearGradient>
+      </defs>
+      {/* Left slanted L ribbon */}
+      <path
+        d="M27.8 5.5h-6.6c-2.6 0-5 1.5-6.1 3.9L5.9 28.8c-1.4 2.9-.8 6.4 1.3 8.8l5.1 5.9c1.3 1.5 3.2 2.4 5.2 2.4h26.4c2.4 0 4.6-1.4 5.7-3.6l3.2-6.4H24.6c-2.6 0-4.3-2.7-3.2-5l9.4-19.6c1.1-2.3-.5-5.8-3-5.8Z"
+        fill={`url(#lc-primary-${uid})`}
+      />
+      {/* Top-right C fold ribbon */}
+      <path
+        d="M36.5 18.2c-2.3 0-4.4 1.3-5.4 3.4l-3.7 7.6h19.6c2.2 0 4.2-1.2 5.2-3.2l2.7-5.4c1.2-2.4-.5-5.2-3.2-5.2H36.5v2.8Z"
+        fill={`url(#lc-cyan-${uid})`}
+      />
+      {/* Bottom-right C accent wing */}
+      <path
+        d="M34.2 35.9h16.6c2.6 0 4.3 2.7 3.1 5l-1.9 3.8c-1.2 2.3-3.5 3.8-6.1 3.8H29.4l4.8-12.6Z"
+        fill={`url(#lc-cyan-${uid})`}
+      />
     </svg>
   )
 }
 
-export function LockIcon({ className = '' }: { className?: string }) {
+export function TelegramOrbSvg({ className = '' }: { className?: string }) {
+  const uid = useId()
   return (
-    <svg className={className} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="4.5" y="10.5" width="15" height="10" rx="2.5" />
+    <svg className={className} viewBox="0 0 84 84" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id={`tg-bg-${uid}`} x1="12" y1="8" x2="72" y2="76" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#35c2ff" />
+          <stop offset="52%" stopColor="#1491f4" />
+          <stop offset="100%" stopColor="#0a66d8" />
+        </linearGradient>
+        <radialGradient id={`tg-hi-${uid}`} cx="30%" cy="22%" r="60%">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.48" />
+          <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <circle cx="42" cy="42" r="38" fill={`url(#tg-bg-${uid})`} />
+      <circle cx="42" cy="42" r="38" fill={`url(#tg-hi-${uid})`} />
+      <circle cx="42" cy="42" r="37" stroke="rgba(255,255,255,0.45)" strokeWidth="2" />
+      <path
+        d="M58.4 25.8 20.6 40.3c-1.6.6-1.6 2.8.1 3.3l9.4 3 3.7 11.4c.5 1.5 2.4 1.9 3.5.7l5.4-5.7 10.6 7.8c1.3 1 3.2.2 3.6-1.4l5.4-30.5c.3-1.8-1.5-3.3-3.9-3.1Z"
+        fill="#ffffff"
+      />
+      <path d="M30.1 46.6 52.8 32.1 36.2 49.4l-1.5 8.5-4.6-11.3Z" fill="#c7e8ff" />
+    </svg>
+  )
+}
+
+export function WhatsAppOrbSvg({ className = '' }: { className?: string }) {
+  const uid = useId()
+  return (
+    <svg className={className} viewBox="0 0 84 84" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id={`wa-bg-${uid}`} x1="12" y1="8" x2="72" y2="76" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#55ee87" />
+          <stop offset="52%" stopColor="#21d163" />
+          <stop offset="100%" stopColor="#0da849" />
+        </linearGradient>
+        <radialGradient id={`wa-hi-${uid}`} cx="30%" cy="22%" r="60%">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.44" />
+          <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <circle cx="42" cy="42" r="38" fill={`url(#wa-bg-${uid})`} />
+      <circle cx="42" cy="42" r="38" fill={`url(#wa-hi-${uid})`} />
+      <circle cx="42" cy="42" r="37" stroke="rgba(255,255,255,0.45)" strokeWidth="2" />
+      <path
+        d="M42.2 21.5c-11.1 0-20.1 9-20.1 20.1 0 3.7 1 7.3 2.9 10.4L22 62.5l10.8-2.8c3 1.6 6.4 2.5 9.4 2.5 11.1 0 20.1-9 20.1-20.1s-9-20.6-20.1-20.6Z"
+        stroke="#ffffff"
+        strokeWidth="3.8"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M50.8 46.8c-.5-.25-2.8-1.4-3.3-1.55-.45-.16-.76-.24-1.1.24-.32.48-1.25 1.56-1.53 1.88-.28.32-.56.36-1.05.12-.48-.24-2.05-.76-3.9-2.4-1.44-1.29-2.42-2.88-2.7-3.36-.28-.48-.03-.74.21-.98.22-.22.48-.56.73-.84.24-.28.32-.48.48-.8.16-.33.08-.61-.04-.85-.12-.24-1.1-2.64-1.5-3.61-.4-.95-.8-.82-1.1-.83h-.93c-.32 0-.84.12-1.29.6-.44.49-1.7 1.66-1.7 4.05s1.74 4.7 1.98 5.02c.24.33 3.43 5.23 8.31 7.33 1.16.5 2.06.8 2.77 1.02 1.16.37 2.22.32 3.06.19.93-.14 2.85-1.17 3.26-2.3.4-1.13.4-2.1.28-2.3-.12-.2-.44-.32-.93-.56Z"
+        fill="#ffffff"
+      />
+    </svg>
+  )
+}
+
+/**
+ * Hero 3D Laptop + Telegram & WhatsApp Orbs + Glowing Cyan Orbital Rings
+ * Matches Desktop (Image 2) and Mobile Login (Image 1 Left)
+ */
+export function LaptopHubIllustration({ className = '' }: { className?: string }) {
+  const uid = useId()
+  return (
+    <div className={`hub-illus hub-illus--laptop ${className}`} aria-hidden="true">
+      <svg className="hub-illus-svg" viewBox="0 0 480 250" fill="none">
+        <defs>
+          <linearGradient id={`orb-ring-${uid}`} x1="32" y1="150" x2="448" y2="120" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#35d8ff" stopOpacity="0.25" />
+            <stop offset="30%" stopColor="#1bc4ff" stopOpacity="0.9" />
+            <stop offset="70%" stopColor="#2de4ff" stopOpacity="0.88" />
+            <stop offset="100%" stopColor="#1299ff" stopOpacity="0.25" />
+          </linearGradient>
+          <linearGradient id={`lap-screen-${uid}`} x1="155" y1="44" x2="310" y2="178" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#0f2347" />
+            <stop offset="55%" stopColor="#091632" />
+            <stop offset="100%" stopColor="#0d2652" />
+          </linearGradient>
+          <linearGradient id={`lap-base-${uid}`} x1="150" y1="176" x2="368" y2="215" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#eef4fc" />
+            <stop offset="55%" stopColor="#d4e2f4" />
+            <stop offset="100%" stopColor="#a7bedb" />
+          </linearGradient>
+          <linearGradient id={`lap-lc-a-${uid}`} x1="210" y1="84" x2="262" y2="136" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#26a9ff" />
+            <stop offset="100%" stopColor="#0b66f4" />
+          </linearGradient>
+          <linearGradient id={`lap-lc-b-${uid}`} x1="230" y1="96" x2="274" y2="134" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#56ecff" />
+            <stop offset="100%" stopColor="#1ca8ff" />
+          </linearGradient>
+          <filter id={`soft-glow-${uid}`} x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="4" result="b" />
+            <feMerge>
+              <feMergeNode in="b" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+          <filter id={`drop-sh-${uid}`} x="-15%" y="-15%" width="130%" height="140%">
+            <feDropShadow dx="0" dy="14" stdDeviation="12" floodColor="#10499c" floodOpacity="0.2" />
+          </filter>
+        </defs>
+
+        {/* Ground ambient shadow */}
+        <ellipse cx="242" cy="216" rx="148" ry="20" fill="#8cb6ea" opacity="0.24" />
+
+        {/* Back cyan orbital rings */}
+        <ellipse
+          cx="240"
+          cy="144"
+          rx="186"
+          ry="48"
+          stroke={`url(#orb-ring-${uid})`}
+          strokeWidth="3.2"
+          filter={`url(#soft-glow-${uid})`}
+          className="hub-orbit-pulse"
+        />
+        <ellipse
+          cx="240"
+          cy="152"
+          rx="158"
+          ry="34"
+          stroke="#49dbff"
+          strokeOpacity="0.45"
+          strokeWidth="1.8"
+        />
+
+        {/* Floating ambient cyan particles */}
+        <circle cx="96" cy="186" r="5" fill="#179cff" opacity="0.7" />
+        <circle cx="130" cy="60" r="3.5" fill="#32d2ff" opacity="0.75" />
+        <circle cx="386" cy="176" r="5.5" fill="#1cb4ff" opacity="0.7" />
+        <circle cx="352" cy="54" r="3.5" fill="#31e39c" opacity="0.75" />
+
+        {/* Sleek 3D Laptop */}
+        <g filter={`url(#drop-sh-${uid})`}>
+          {/* Screen lid outer bezel */}
+          <path
+            d="M150 56c0-6.6 5.4-12 12-12h150c6.6 0 12 5.4 12 12v110H150V56Z"
+            fill="#1f3154"
+            stroke="#c9dcf5"
+            strokeWidth="2.4"
+          />
+          {/* Screen glass */}
+          <rect x="158" y="52" width="158" height="106" rx="6" fill={`url(#lap-screen-${uid})`} />
+          {/* Screen subtle diagonal sheen */}
+          <path d="M164 52h64l-42 106h-28V58c0-3.3 2.7-6 6-6Z" fill="#ffffff" opacity="0.06" />
+          {/* Webcam dot */}
+          <circle cx="237" cy="48" r="1.8" fill="#6f8bb8" />
+
+          {/* Glowing LC monogram on laptop screen */}
+          <g transform="translate(206 76) scale(0.95)">
+            <path
+              d="M27.8 5.5h-6.6c-2.6 0-5 1.5-6.1 3.9L5.9 28.8c-1.4 2.9-.8 6.4 1.3 8.8l5.1 5.9c1.3 1.5 3.2 2.4 5.2 2.4h26.4c2.4 0 4.6-1.4 5.7-3.6l3.2-6.4H24.6c-2.6 0-4.3-2.7-3.2-5l9.4-19.6c1.1-2.3-.5-5.8-3-5.8Z"
+              fill={`url(#lap-lc-a-${uid})`}
+            />
+            <path
+              d="M36.5 18.2c-2.3 0-4.4 1.3-5.4 3.4l-3.7 7.6h19.6c2.2 0 4.2-1.2 5.2-3.2l2.7-5.4c1.2-2.4-.5-5.2-3.2-5.2H36.5v2.8Z"
+              fill={`url(#lap-lc-b-${uid})`}
+            />
+            <path
+              d="M34.2 35.9h16.6c2.6 0 4.3 2.7 3.1 5l-1.9 3.8c-1.2 2.3-3.5 3.8-6.1 3.8H29.4l4.8-12.6Z"
+              fill={`url(#lap-lc-b-${uid})`}
+            />
+          </g>
+
+          {/* Laptop keyboard deck */}
+          <path
+            d="M148 166h178l34 28c3 2.5 1.2 7.4-2.7 7.4H136.7c-3.9 0-5.7-4.9-2.7-7.4l14-28Z"
+            fill={`url(#lap-base-${uid})`}
+            stroke="#ffffff"
+            strokeWidth="1.5"
+          />
+          {/* Subtle keyboard grid lines */}
+          <path d="M168 175h144M164 182h154M160 189h164" stroke="#7d9ac2" strokeOpacity="0.45" strokeWidth="2.4" strokeLinecap="round" strokeDasharray="12 6" />
+          {/* Trackpad */}
+          <rect x="218" y="193" width="44" height="5" rx="2.5" fill="#9cb5d8" opacity="0.65" />
+          {/* Front aluminum lip */}
+          <path d="M134 201h226c0 4.2-3.6 7-8 7H142c-4.4 0-8-2.8-8-7Z" fill="#91add2" />
+        </g>
+
+        {/* Front orbital arc crossing below laptop */}
+        <path
+          d="M78 166 C 148 206, 326 208, 404 162"
+          stroke="#2dd6ff"
+          strokeWidth="3.2"
+          strokeLinecap="round"
+          filter={`url(#soft-glow-${uid})`}
+        />
+      </svg>
+
+      <div className="hub-orb hub-orb--telegram">
+        <TelegramOrbSvg />
+      </div>
+      <div className="hub-orb hub-orb--whatsapp">
+        <WhatsAppOrbSvg />
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Mobile Sign Up Illustration (Image 1 Center):
+ * 3D Glossy Royal-Blue Security Shield + White Padlock + Telegram & WhatsApp Orbs + Orbital Rings
+ */
+export function SecurityShieldIllustration({ className = '' }: { className?: string }) {
+  const uid = useId()
+  return (
+    <div className={`hub-illus hub-illus--shield ${className}`} aria-hidden="true">
+      <svg className="hub-illus-svg" viewBox="0 0 360 180" fill="none">
+        <defs>
+          <linearGradient id={`sh-outer-${uid}`} x1="132" y1="20" x2="228" y2="150" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#46ccff" />
+            <stop offset="45%" stopColor="#0f7aff" />
+            <stop offset="100%" stopColor="#0842b8" />
+          </linearGradient>
+          <linearGradient id={`sh-inner-${uid}`} x1="142" y1="30" x2="220" y2="142" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#1c8eff" />
+            <stop offset="100%" stopColor="#0847c4" />
+          </linearGradient>
+          <filter id={`sh-drop-${uid}`} x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="12" stdDeviation="10" floodColor="#0b55cc" floodOpacity="0.28" />
+          </filter>
+        </defs>
+        <ellipse cx="180" cy="116" rx="142" ry="34" stroke="#36ccff" strokeOpacity="0.7" strokeWidth="2.6" />
+        <ellipse cx="180" cy="122" rx="116" ry="24" stroke="#62dfff" strokeOpacity="0.45" strokeWidth="1.8" />
+        <g filter={`url(#sh-drop-${uid})`}>
+          <path
+            d="M180 18 232 38v42c0 35-22.2 65.5-52 76-29.8-10.5-52-41-52-76V38l52-20Z"
+            fill={`url(#sh-outer-${uid})`}
+            stroke="#c5e8ff"
+            strokeWidth="2.5"
+          />
+          <path
+            d="M180 27 224 44v35c0 29.8-18.8 55.6-44 65-25.2-9.4-44-35.2-44-65V44l44-17Z"
+            fill={`url(#sh-inner-${uid})`}
+          />
+          {/* Padlock shackle */}
+          <path
+            d="M166 78v-11c0-7.7 6.3-14 14-14s14 6.3 14 14v11"
+            stroke="#ffffff"
+            strokeWidth="6.5"
+            strokeLinecap="round"
+          />
+          {/* Padlock body */}
+          <rect x="158" y="77" width="44" height="36" rx="9" fill="#ffffff" />
+          <circle cx="180" cy="92" r="4.5" fill="#0b5ed7" />
+          <path d="M180 95v9" stroke="#0b5ed7" strokeWidth="4" strokeLinecap="round" />
+        </g>
+      </svg>
+      <div className="hub-orb hub-orb--telegram-sm">
+        <TelegramOrbSvg />
+      </div>
+      <div className="hub-orb hub-orb--whatsapp-sm">
+        <WhatsAppOrbSvg />
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Mobile & Card Reset Password Illustration (Image 1 Right):
+ * 3D Glossy Blue Envelope + Overlapping Refresh/Reset Badge + Glowing Orbital Arc
+ */
+export function ResetEnvelopeIllustration({ className = '' }: { className?: string }) {
+  const uid = useId()
+  return (
+    <div className={`hub-illus hub-illus--envelope ${className}`} aria-hidden="true">
+      <svg className="hub-illus-svg" viewBox="0 0 360 180" fill="none">
+        <defs>
+          <linearGradient id={`env-body-${uid}`} x1="104" y1="34" x2="236" y2="146" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#269dff" />
+            <stop offset="100%" stopColor="#075be2" />
+          </linearGradient>
+          <linearGradient id={`env-badge-${uid}`} x1="202" y1="78" x2="266" y2="144" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#29b3ff" />
+            <stop offset="100%" stopColor="#0967f0" />
+          </linearGradient>
+          <filter id={`env-drop-${uid}`} x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="12" stdDeviation="10" floodColor="#0b58d0" floodOpacity="0.24" />
+          </filter>
+        </defs>
+
+        <ellipse cx="180" cy="116" rx="134" ry="30" stroke="#3acdff" strokeOpacity="0.65" strokeWidth="2.6" />
+        <circle cx="62" cy="54" r="5" fill="#189cff" />
+        <circle cx="88" cy="138" r="4" fill="#2ccbff" />
+        <circle cx="294" cy="64" r="4.5" fill="#2ecaff" />
+
+        <g filter={`url(#env-drop-${uid})`} transform="rotate(-7 175 90)">
+          <rect x="106" y="42" width="136" height="94" rx="16" fill={`url(#env-body-${uid})`} stroke="#98d5ff" strokeWidth="2" />
+          <path
+            d="M114 50 174 96 234 50"
+            stroke="#ffffff"
+            strokeWidth="5.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M114 128 152 96M234 128 196 96"
+            stroke="#ffffff"
+            strokeOpacity="0.32"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+          />
+        </g>
+
+        {/* Overlapping circular refresh/reset badge */}
+        <g filter={`url(#env-drop-${uid})`}>
+          <circle cx="234" cy="114" r="34" fill="#ffffff" />
+          <circle cx="234" cy="114" r="29" fill={`url(#env-badge-${uid})`} />
+          <path
+            d="M248 110a15 15 0 0 0-26.2-5.4M220 118a15 15 0 0 0 26.2 5.4"
+            stroke="#ffffff"
+            strokeWidth="4.2"
+            strokeLinecap="round"
+          />
+          <path d="M249 101v10h-10" stroke="#ffffff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M219 127v-10h10" stroke="#ffffff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+      </svg>
+    </div>
+  )
+}
+
+/* ==================== FEATURE BADGE ICONS (Image 2 Hero Row) ==================== */
+
+export function FeatureTelegramIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="11" fill="#1794f2" />
+      <path d="M17.2 7.4 6.4 11.6c-.5.2-.5.9 0 1l2.7.9 1.1 3.3c.1.4.7.5 1 .2l1.6-1.6 3.1 2.3c.4.3.9.1 1-.4l1.5-8.9c.1-.6-.4-1.1-1.2-1Z" fill="#fff" />
+    </svg>
+  )
+}
+
+export function FeatureWhatsAppIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="11" fill="#1fd062" />
+      <path
+        d="M12.1 6.2a5.8 5.8 0 0 0-5 8.7l-.8 2.9 3-.8a5.8 5.8 0 1 0 2.8-10.8Z"
+        stroke="#fff"
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M14.4 13.4c-.15-.08-.85-.42-.99-.47-.13-.05-.23-.07-.33.08-.1.14-.38.47-.46.57-.09.1-.17.11-.32.04-.15-.08-.62-.23-1.18-.73-.44-.39-.73-.87-.82-1.02-.08-.14-.01-.22.06-.3.07-.06.15-.17.22-.25.07-.08.1-.15.15-.24.05-.1.02-.18-.01-.26-.04-.07-.33-.8-.45-1.09-.12-.29-.24-.25-.33-.25h-.28c-.1 0-.25.04-.39.18-.13.15-.51.5-.51 1.22s.53 1.42.6 1.52c.07.1 1.04 1.58 2.51 2.22.35.15.62.24.84.31.35.11.67.1.92.06.28-.04.86-.35.99-.7.12-.34.12-.63.08-.7-.03-.06-.13-.1-.28-.17Z"
+        fill="#fff"
+      />
+    </svg>
+  )
+}
+
+export function FeatureAiBotIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M12 3v3" stroke="#1878f3" strokeWidth="2.1" strokeLinecap="round" />
+      <circle cx="12" cy="2.6" r="1.4" fill="#1878f3" />
+      <rect x="4.5" y="6.5" width="15" height="12" rx="4.5" fill="#1878f3" />
+      <circle cx="9.4" cy="12" r="1.6" fill="#ffffff" />
+      <circle cx="14.6" cy="12" r="1.6" fill="#ffffff" />
+      <path d="M9.5 15.5c.8.6 1.6.9 2.5.9s1.7-.3 2.5-.9" stroke="#ffffff" strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M2.5 11v3M21.5 11v3" stroke="#1878f3" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+export function FeatureBoltIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M13.2 2.8 5.8 13.2h5.4l-1.1 8 8.1-10.8h-5.4l.4-7.6Z" fill="#f5a623" stroke="#e8940e" strokeWidth="0.6" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+export function FeatureShieldIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M12 2.6 19.5 5.6v5.6c0 4.9-3.2 9.1-7.5 10.6-4.3-1.5-7.5-5.7-7.5-10.6V5.6L12 2.6Z" fill="#15b96a" />
+      <path d="M8.8 12.2 11 14.4 15.5 9.6" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+/* ==================== UI & NAVIGATION ICONS ==================== */
+
+export function HomeNavIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12 3.2 3.2 10.5a1 1 0 0 0 .64 1.77H5.5v7.23a1.5 1.5 0 0 0 1.5 1.5h3.5v-5.5h3V21H17a1.5 1.5 0 0 0 1.5-1.5v-7.23h1.66a1 1 0 0 0 .64-1.77L12 3.2Z" />
+    </svg>
+  )
+}
+
+export function StarNavIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="m12 2.6 2.84 5.76 6.36.92-4.6 4.48 1.09 6.34L12 17.1l-5.69 3 1.09-6.34-4.6-4.48 6.36-.92L12 2.6Z" />
+    </svg>
+  )
+}
+
+export function InfoNavIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19Zm0 4.3a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6Zm1.4 10.7h-2.8v-1.7h.7v-3.7h-.7v-1.7h2.1v5.4h.7v1.7Z" />
+    </svg>
+  )
+}
+
+export function SupportNavIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 13v-1a8 8 0 0 1 16 0v1" />
+      <rect x="2.5" y="12.5" width="4" height="6" rx="1.8" />
+      <rect x="17.5" y="12.5" width="4" height="6" rx="1.8" />
+      <path d="M19.5 18.5a3.5 3.5 0 0 1-3.5 3h-2.5" />
+    </svg>
+  )
+}
+
+export function SunIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2.5v2M12 19.5v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2.5 12h2M19.5 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+    </svg>
+  )
+}
+
+export function MoonIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M20.35 15.65A8.5 8.5 0 0 1 8.35 3.65a.75.75 0 0 0-.96-.96A9.75 9.75 0 1 0 21.31 16.6a.75.75 0 0 0-.96-.95Z" />
+    </svg>
+  )
+}
+
+export function ShieldCheckSmallIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M12 2.8 19.2 5.6v5.4c0 4.7-3 8.8-7.2 10.2C7.8 19.8 4.8 15.7 4.8 11V5.6L12 2.8Z" stroke="currentColor" strokeWidth="2" />
+      <path d="M8.8 12.1 11 14.3 15.4 9.7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+export function MailIcon() {
+  return (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3" y="5" width="18" height="14" rx="2.6" />
+      <path d="m4.5 7.2 7.5 5.6 7.5-5.6" />
+    </svg>
+  )
+}
+
+export function LockIcon() {
+  return (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="4.5" y="10.5" width="15" height="10" rx="2.6" />
       <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
       <circle cx="12" cy="15.5" r="1.2" fill="currentColor" stroke="none" />
     </svg>
   )
 }
 
-export function StoreIcon({ className = '' }: { className?: string }) {
+export function UserIcon() {
   return (
-    <svg className={className} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M3.5 9.5 5 4.5h14l1.5 5" />
-      <path d="M3.5 9.5a2.6 2.6 0 0 0 5.2 0 2.6 2.6 0 0 0 5.3 0 2.6 2.6 0 0 0 5.3 0 2.5 2.5 0 0 0 1.2-.3" />
-      <path d="M5 11.5v8h14v-8" />
-      <path d="M9.5 19.5v-5h5v5" />
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4.5 20c0-3.6 3.4-6 7.5-6s7.5 2.4 7.5 6" />
     </svg>
   )
 }
 
-export function PhoneIcon({ className = '' }: { className?: string }) {
+export function EyeIcon() {
   return (
-    <svg className={className} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M21 16.4v2.7a1.8 1.8 0 0 1-2 1.8 17.8 17.8 0 0 1-7.8-2.8 17.5 17.5 0 0 1-5.4-5.4A17.8 17.8 0 0 1 3 4.9 1.8 1.8 0 0 1 4.8 3h2.7a1.8 1.8 0 0 1 1.8 1.5c.1.9.3 1.7.7 2.5a1.8 1.8 0 0 1-.4 1.9L8.4 10a14.4 14.4 0 0 0 5.4 5.4l1.1-1.1a1.8 1.8 0 0 1 1.9-.4c.8.3 1.7.6 2.6.7A1.8 1.8 0 0 1 21 16.4Z" />
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M2.2 12s3.5-6.5 9.8-6.5S21.8 12 21.8 12s-3.5 6.5-9.8 6.5S2.2 12 2.2 12Z" />
+      <circle cx="12" cy="12" r="3" />
     </svg>
   )
 }
 
-export function EyeIcon({ className = '' }: { className?: string }) {
+export function EyeOffIcon() {
   return (
-    <svg className={className} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M2.2 12s3.5-6.2 9.8-6.2S21.8 12 21.8 12s-3.5 6.2-9.8 6.2S2.2 12 2.2 12Z" />
-      <circle cx="12" cy="12" r="2.8" />
-    </svg>
-  )
-}
-
-export function EyeOffIcon({ className = '' }: { className?: string }) {
-  return (
-    <svg className={className} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
-      <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.3 0 9.8 7 9.8 7a16.5 16.5 0 0 1-2.66 3.55" />
-      <path d="M6.61 6.61A15.8 15.8 0 0 0 2.2 12s3.5 7 9.8 7a9.74 9.74 0 0 0 5.39-1.61" />
-      <line x1="3" y1="3" x2="21" y2="21" />
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3 3l18 18" />
+      <path d="M10.6 10.6a2.8 2.8 0 0 0 3.8 3.8" />
+      <path d="M9.7 5.7A10.6 10.6 0 0 1 12 5.5c6.3 0 9.8 6.5 9.8 6.5a18.2 18.2 0 0 1-4.1 4.8" />
+      <path d="M6.4 6.8A18.2 18.2 0 0 0 2.2 12s3.5 6.5 9.8 6.5a10 10 0 0 0 3.7-.7" />
     </svg>
   )
 }
 
 export function SignInArrowIcon({ className = '' }: { className?: string }) {
   return (
-    <svg className={className} width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M10 3.5h6.5a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3H10" />
-      <path d="M11.5 8.5 15 12l-3.5 3.5" />
-      <path d="M3.5 12H15" />
+    <svg className={className} width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M10 17l5-5-5-5" />
+      <path d="M15 12H3" />
+      <path d="M14 4h4.5A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5H14" />
     </svg>
   )
 }
 
 export function UserPlusIcon({ className = '' }: { className?: string }) {
   return (
-    <svg className={className} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.95" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="9.5" cy="7.5" r="3.6" />
+    <svg className={className} width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="9.5" cy="8" r="3.6" />
       <path d="M3 19.5c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5" />
-      <path d="M19 8.5v6M16 11.5h6" />
+      <path d="M19 8v6M16 11h6" />
     </svg>
   )
 }
 
 export function SendPlaneIcon({ className = '' }: { className?: string }) {
   return (
-    <svg className={className} width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M21.4 3.4a.9.9 0 0 0-.96-.17L2.8 10.6a.9.9 0 0 0 .06 1.68l6.8 2.4 2.4 6.8a.9.9 0 0 0 1.68.06l7.83-17.2a.9.9 0 0 0-.17-.94ZM10.4 13.3l7.3-6.6-5.2 8.7-2.1-2.1Z" />
+    <svg className={className} width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M21.4 3.4a1 1 0 0 0-1.05-.21L3.3 9.76a1 1 0 0 0 .06 1.88l6.3 2.18 2.18 6.3a1 1 0 0 0 1.88.06l6.57-17.05a1 1 0 0 0-.89-1.73Z" />
     </svg>
   )
 }
 
-export function ArrowLeftIcon({ className = '' }: { className?: string }) {
+export function ArrowLeftIcon() {
   return (
-    <svg className={className} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M19 12H5" />
-      <path d="M11 6l-6 6 6 6" />
+      <path d="m11 6-6 6 6 6" />
     </svg>
   )
 }
 
-export function ChevronLeftIcon({ className = '' }: { className?: string }) {
+export function ArrowRightIcon() {
   return (
-    <svg className={className} width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M14.5 6 8.5 12l6 6" />
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 12h14" />
+      <path d="m13 6 6 6-6 6" />
     </svg>
   )
 }
 
-export function HashIcon({ className = '' }: { className?: string }) {
+export function HashIcon() {
   return (
-    <svg className={className} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <line x1="4" y1="9" x2="20" y2="9" />
-      <line x1="4" y1="15" x2="20" y2="15" />
-      <line x1="10" y1="3" x2="8" y2="21" />
-      <line x1="16" y1="3" x2="14" y2="21" />
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 9h14M5 15h14M10 4 8 20M16 4l-2 16" />
+    </svg>
+  )
+}
+
+export function InfoCircleBlueIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" fill="#0b75ff" />
+      <circle cx="12" cy="8.2" r="1.3" fill="#ffffff" />
+      <path d="M12 11.4v5.2" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+export function CheckCircleEmeraldIcon({ className = '' }: { className?: string }) {
+  return (
+    <svg className={className} width="56" height="56" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <circle cx="32" cy="32" r="30" fill="#dcfce7" />
+      <circle cx="32" cy="32" r="22" fill="#16b96c" />
+      <path d="m22.5 32.8 6.4 6.4 13-13.6" stroke="#ffffff" strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }
@@ -117,317 +608,10 @@ export function HashIcon({ className = '' }: { className?: string }) {
 export function GoogleLogo({ className = '' }: { className?: string }) {
   return (
     <svg className={className} width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-      <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1Z" />
-      <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23Z" />
-      <path fill="#FBBC05" d="M5.84 14.09a6.97 6.97 0 0 1 0-4.18V7.07H2.18a11.01 11.01 0 0 0 0 9.86l3.66-2.84Z" />
-      <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53Z" />
-    </svg>
-  )
-}
-
-export function WhatsAppLogo({ className = '' }: { className?: string }) {
-  return (
-    <svg className={className} width="22" height="22" viewBox="0 0 28 28" aria-hidden="true">
-      <path fill="#25D366" d="M14 2.2C7.49 2.2 2.2 7.49 2.2 14c0 2.15.58 4.17 1.6 5.91L2.1 25.9l6.17-1.62A11.73 11.73 0 0 0 14 25.8c6.51 0 11.8-5.29 11.8-11.8S20.51 2.2 14 2.2Z" />
-      <path fill="#FFFFFF" d="M19.86 16.82c-.32-.16-1.88-.93-2.17-1.03-.29-.11-.5-.16-.72.16-.21.32-.82 1.03-1.01 1.25-.18.21-.37.24-.69.08-.32-.16-1.35-.5-2.57-1.59-.95-.85-1.59-1.89-1.78-2.21-.18-.32-.02-.49.14-.65.14-.14.32-.37.48-.56.16-.18.21-.32.32-.53.11-.21.05-.4-.03-.56-.08-.16-.72-1.73-.98-2.37-.26-.62-.52-.54-.72-.55l-.61-.01c-.21 0-.56.08-.85.4-.29.32-1.12 1.09-1.12 2.66s1.14 3.08 1.3 3.3c.16.21 2.25 3.43 5.45 4.81.76.33 1.35.53 1.82.67.76.24 1.46.21 2.01.13.61-.09 1.88-.77 2.15-1.51.26-.74.26-1.38.18-1.51-.08-.13-.29-.21-.61-.37Z" />
-    </svg>
-  )
-}
-
-export function CheckBadgeIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path d="M3.2 8.4 6.4 11.6 12.8 4.8" stroke="#04193c" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  )
-}
-
-export function WalletBadgeIcon() {
-  return (
-    <svg width="15" height="15" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-      <rect x="2" y="4.2" width="14" height="9.8" rx="2.2" stroke="#ffffff" strokeWidth="1.65" />
-      <path d="M11.6 7.5h4.4v3.2h-4.4a1.6 1.6 0 0 1 0-3.2Z" fill="#1b82f2" stroke="#ffffff" strokeWidth="1.45" />
-      <circle cx="11.9" cy="9.1" r="0.75" fill="#ffffff" />
-    </svg>
-  )
-}
-
-export function GrowthBadgeIcon() {
-  return (
-    <svg width="15" height="15" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-      <path d="M3.2 12.8 7.3 8.6 10.1 11.2 14.8 5.8" stroke="#04193c" strokeWidth="2.15" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M11.3 5.8h3.5v3.5" stroke="#04193c" strokeWidth="2.15" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  )
-}
-
-/**
- * Exact STRIZH interlocking two-ribbon italicized "S" logo matching Images 2, 3 & 4.
- * Unique gradient IDs per instance so multiple logos on screen never conflict.
- */
-export function StrizhLogoMark({ className = '' }: { className?: string }) {
-  const uid = useId()
-  const blueId = `strizh-blue-${uid}`
-  const greenId = `strizh-green-${uid}`
-
-  return (
-    <svg className={className} viewBox="0 0 120 96" fill="none" aria-hidden="true">
-      <defs>
-        <linearGradient id={blueId} x1="16" y1="54" x2="106" y2="8" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#1476f5" />
-          <stop offset="55%" stopColor="#199cf8" />
-          <stop offset="100%" stopColor="#26cdff" />
-        </linearGradient>
-        <linearGradient id={greenId} x1="14" y1="88" x2="104" y2="38" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#43f172" />
-          <stop offset="52%" stopColor="#19dc8e" />
-          <stop offset="100%" stopColor="#10bcc2" />
-        </linearGradient>
-      </defs>
-      {/* Upper blue ribbon: flat top, angled right cut, smooth left C-curve into center */}
-      <path
-        d="M47 6H110L93.5 24.5H50.5C40.5 24.5 34.5 28.4 34.5 33.4C34.5 38.2 40 41.2 49.5 41.2H65.5L56.5 56.8H43.5C22.5 56.8 12.5 46.8 12.5 32.5C12.5 16.8 25.5 6 47 6Z"
-        fill={`url(#${blueId})`}
-      />
-      {/* Lower green ribbon: exact 180-degree mirrored counterpart */}
-      <path
-        d="M73 90H10L26.5 71.5H69.5C79.5 71.5 85.5 67.6 85.5 62.6C85.5 57.8 80 54.8 70.5 54.8H54.5L63.5 39.2H76.5C97.5 39.2 107.5 49.2 107.5 63.5C107.5 79.2 94.5 90 73 90Z"
-        fill={`url(#${greenId})`}
-      />
-    </svg>
-  )
-}
-
-/**
- * Forgot Password? animated illustration (Image 4 Center):
- * Blue rounded envelope + overlapping bright green lock circle + soft cloud blobs + cyan sparks.
- */
-export function ForgotPasswordIllustration({ className = '' }: { className?: string }) {
-  const uid = useId()
-  const envGrad = `fp-env-${uid}`
-  const lockGrad = `fp-lock-${uid}`
-
-  return (
-    <svg className={className} viewBox="0 0 220 132" fill="none" aria-hidden="true">
-      <defs>
-        <linearGradient id={envGrad} x1="60" y1="22" x2="152" y2="96" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#268aff" />
-          <stop offset="100%" stopColor="#0f64e6" />
-        </linearGradient>
-        <linearGradient id={lockGrad} x1="126" y1="62" x2="178" y2="114" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#28e58d" />
-          <stop offset="100%" stopColor="#0ec46e" />
-        </linearGradient>
-      </defs>
-
-      {/* Soft floating pastel blue blobs */}
-      <g className="illus-float-slow">
-        <path
-          d="M28 84c-8.5 0-15-5.6-15-13 0-6.6 5.2-11.9 12-12.7 2.2-6.4 8.4-11 15.8-11 7.6 0 13.9 4.8 15.8 11.4 1.3-.3 2.7-.4 4.1-.4 7.3 0 13.3 5.7 13.3 12.8S68 84 60.7 84H28Z"
-          fill="#eef4ff"
-        />
-        <ellipse cx="42" cy="36" rx="14" ry="8" fill="#f3f7ff" />
-      </g>
-
-      {/* Subtle shadow under envelope */}
-      <ellipse cx="108" cy="112" rx="48" ry="8" fill="#dfe8f7" opacity="0.65" />
-
-      {/* Main blue rounded envelope */}
-      <g className="illus-float-med">
-        <rect x="58" y="24" width="96" height="68" rx="13" fill={`url(#${envGrad})`} />
-        <path
-          d="M65 31.5 106 63.5 147 31.5"
-          stroke="#ffffff"
-          strokeWidth="5.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        {/* Overlapping green circular padlock badge */}
-        <circle cx="150" cy="86" r="28" fill="#ffffff" />
-        <circle cx="150" cy="86" r="24" fill={`url(#${lockGrad})`} />
-        <path
-          d="M143.2 84.5v-3.8a6.8 6.8 0 0 1 13.6 0v3.8"
-          stroke="#ffffff"
-          strokeWidth="3.2"
-          strokeLinecap="round"
-        />
-        <rect x="139.5" y="84.5" width="21" height="15.5" rx="3.8" fill="#ffffff" />
-        <circle cx="150" cy="91" r="2.2" fill="#10c56f" />
-        <path d="M150 92.2v3.5" stroke="#10c56f" strokeWidth="2.1" strokeLinecap="round" />
-      </g>
-
-      {/* 3 cyan accent burst rays on right */}
-      <g className="illus-spark-pulse" stroke="#18c7d4" strokeWidth="3.6" strokeLinecap="round">
-        <path d="M167 43 176 34" />
-        <path d="M174 56 187 55" />
-        <path d="M171 69 182 74" />
-      </g>
-    </svg>
-  )
-}
-
-/**
- * Reset Link Sent! animated illustration (Image 4 Right):
- * Glowing green checkmark circle with concentric mint halo + 3 emerald accent sparks.
- */
-export function ResetSentIllustration({ className = '' }: { className?: string }) {
-  const uid = useId()
-  const circleGrad = `rs-circle-${uid}`
-
-  return (
-    <svg className={className} viewBox="0 0 190 156" fill="none" aria-hidden="true">
-      <defs>
-        <linearGradient id={circleGrad} x1="56" y1="36" x2="134" y2="122" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#1de386" />
-          <stop offset="100%" stopColor="#09b865" />
-        </linearGradient>
-      </defs>
-
-      {/* Soft concentric mint glow rings */}
-      <circle className="rs-halo-outer" cx="92" cy="80" r="64" fill="#d8f9e9" opacity="0.52" />
-      <circle className="rs-halo-inner" cx="92" cy="80" r="52" fill="#b8f2d6" opacity="0.55" />
-
-      {/* Solid vibrant green check circle */}
-      <circle className="rs-core-circle" cx="92" cy="80" r="41" fill={`url(#${circleGrad})`} />
-      <path
-        className="rs-check-path"
-        d="M73 81.5 86 94 112 66.5"
-        stroke="#ffffff"
-        strokeWidth="7.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-
-      {/* 3 emerald burst sparks top-right */}
-      <g className="illus-spark-pulse" stroke="#18cf7d" strokeWidth="3.8" strokeLinecap="round">
-        <path d="M141 34 150 25" />
-        <path d="M149 48 161 46" />
-        <path d="M148 62 158 66" />
-      </g>
-    </svg>
-  )
-}
-
-/**
- * Mobile curved dark navy header (Image 4: Create Account, Forgot Password, Reset Link Sent).
- */
-export function MobileCurvedHeader({
-  showBack,
-  onBack,
-  greenAccent = false,
-}: {
-  showBack: boolean
-  onBack?: () => void
-  greenAccent?: boolean
-}) {
-  const uid = useId()
-  const navyGrad = `mh-navy-${uid}`
-  const blueWave = `mh-blue-${uid}`
-  const greenWave = `mh-green-${uid}`
-
-  return (
-    <header className="mobile-curved-header">
-      <svg className="mobile-header-bg" viewBox="0 0 390 132" preserveAspectRatio="none" aria-hidden="true">
-        <defs>
-          <linearGradient id={navyGrad} x1="0" y1="0" x2="390" y2="120" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#021336" />
-            <stop offset="55%" stopColor="#06235c" />
-            <stop offset="100%" stopColor="#041b48" />
-          </linearGradient>
-          <linearGradient id={blueWave} x1="0" y1="40" x2="390" y2="120" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#0b4699" />
-            <stop offset="60%" stopColor="#0e64c4" />
-            <stop offset="100%" stopColor="#074494" />
-          </linearGradient>
-          <linearGradient id={greenWave} x1="210" y1="90" x2="390" y2="60" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#0eb3c9" />
-            <stop offset="55%" stopColor="#19dc8e" />
-            <stop offset="100%" stopColor="#42f276" />
-          </linearGradient>
-        </defs>
-
-        {/* Secondary wave edge */}
-        {greenAccent ? (
-          <>
-            <path d="M0 0H390V86C355 112 310 120 250 112C175 102 90 100 0 126Z" fill={`url(#${greenWave})`} />
-            <path d="M0 0H390V72C345 104 295 112 225 100C140 86 70 86 0 120Z" fill={`url(#${blueWave})`} />
-            <path d="M0 0H390V64C335 94 275 104 205 94C125 82 65 82 0 112Z" fill={`url(#${navyGrad})`} />
-          </>
-        ) : (
-          <>
-            <path d="M0 0H390V92C330 118 255 118 180 106C105 94 50 96 0 116Z" fill={`url(#${blueWave})`} />
-            <path d="M0 0H390V76C325 108 245 112 165 98C95 86 45 88 0 108Z" fill={`url(#${navyGrad})`} />
-          </>
-        )}
-      </svg>
-
-      <div className="mobile-header-inner">
-        {showBack ? (
-          <button type="button" className="mobile-back-btn" onClick={onBack} aria-label="Go back">
-            <ChevronLeftIcon />
-          </button>
-        ) : (
-          <span className="mobile-back-spacer" aria-hidden="true" />
-        )}
-
-        <div className="mobile-header-brand">
-          <StrizhLogoMark className="mobile-header-logo" />
-          <div className="mobile-header-wordmark">
-            <span className="mhw-top">STRIZH</span>
-            <span className="mhw-bottom">Orders</span>
-          </div>
-        </div>
-
-        <span className="mobile-back-spacer" aria-hidden="true" />
-      </div>
-    </header>
-  )
-}
-
-/**
- * Layered animated green -> cyan -> deep-blue bottom wave banner shared across all white mobile screens (Images 3 Right & 4).
- */
-export function BottomWaveBanner({ className = '' }: { className?: string }) {
-  const uid = useId()
-  const g1 = `bw-g1-${uid}`
-  const g2 = `bw-g2-${uid}`
-  const g3 = `bw-g3-${uid}`
-
-  return (
-    <svg className={className} viewBox="0 0 390 88" preserveAspectRatio="none" aria-hidden="true">
-      <defs>
-        <linearGradient id={g1} x1="0" y1="8" x2="360" y2="68" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#46f377" />
-          <stop offset="42%" stopColor="#14d99b" />
-          <stop offset="80%" stopColor="#0c8be0" />
-          <stop offset="100%" stopColor="#0754b2" />
-        </linearGradient>
-        <linearGradient id={g2} x1="0" y1="26" x2="390" y2="82" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#12bda9" />
-          <stop offset="50%" stopColor="#0b7fd5" />
-          <stop offset="100%" stopColor="#06459b" />
-        </linearGradient>
-        <linearGradient id={g3} x1="0" y1="42" x2="390" y2="88" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#074fa8" />
-          <stop offset="55%" stopColor="#053a86" />
-          <stop offset="100%" stopColor="#042966" />
-        </linearGradient>
-      </defs>
-      <path
-        className="wave-layer wave-front"
-        d="M0 14 C 78 6, 152 44, 245 48 C 310 50, 355 24, 390 16 L 390 88 L 0 88 Z"
-        fill={`url(#${g1})`}
-      />
-      <path
-        className="wave-layer wave-mid"
-        d="M0 36 C 85 26, 165 62, 260 54 C 322 48, 362 28, 390 24 L 390 88 L 0 88 Z"
-        fill={`url(#${g2})`}
-      />
-      <path
-        className="wave-layer wave-back"
-        d="M0 64 C 90 36, 178 72, 275 58 C 330 50, 368 38, 390 36 L 390 88 L 0 88 Z"
-        fill={`url(#${g3})`}
-      />
+      <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47a5.53 5.53 0 0 1-2.4 3.63v3.02h3.88c2.27-2.09 3.54-5.17 3.54-8.89Z" />
+      <path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.95-2.91l-3.88-3.02c-1.08.72-2.46 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.27v3.11A12 12 0 0 0 12 24Z" />
+      <path fill="#FBBC05" d="M5.27 14.26A7.22 7.22 0 0 1 4.9 12c0-.79.14-1.55.37-2.26V6.63H1.27A12 12 0 0 0 0 12c0 1.94.46 3.77 1.27 5.37l4-3.11Z" />
+      <path fill="#EA4335" d="M12 4.78c1.76 0 3.35.61 4.59 1.8l3.44-3.44C17.95 1.19 15.23 0 12 0A12 12 0 0 0 1.27 6.63l4 3.11C6.22 6.89 8.87 4.78 12 4.78Z" />
     </svg>
   )
 }
